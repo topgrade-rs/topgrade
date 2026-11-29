@@ -1189,11 +1189,6 @@ pub fn run_install_release(ctx: &ExecutionContext) -> Result<()> {
     print_separator("Install Release");
 
     ctx.execute(&ir)
-        .args(["upgrade", "--pkg"])
-        .arg_if(ctx.config().yes(Step::InstallRelease), "-y")
-        .status_checked()?;
-
-    ctx.execute(&ir)
         .arg("upgrade")
         .arg_if(ctx.config().yes(Step::InstallRelease), "-y")
         .status_checked()?;
