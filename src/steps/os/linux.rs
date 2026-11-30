@@ -99,8 +99,14 @@ pub enum Distribution {
     Nobara,
 }
 
+/// Whether Omarchy is installed. Omarchy on Arm keeps `ID=archarm` in os-release,
+/// so the os-release ID alone can't tell it apart from Arch Linux ARM.
+fn omarchy_installed() -> bool {
+    Path::new("/usr/share/omarchy").exists() || which("omarchy").ok().flatten().is_some()
+}
+
 impl Distribution {
-    fn parse_os_release(os_release: &Ini) -> Result<Self> {
+    fn parse_os_release(os_release: &Ini, omarchy_installed: bool) -> Result<Self> {
         let section = os_release.general_section();
         let id = section.get("ID");
         let name = section.get("NAME");
@@ -120,6 +126,7 @@ impl Distribution {
             Some("nobara") => Distribution::Nobara,
             Some("void") => Distribution::Void,
             Some("debian") | Some("pureos") | Some("Deepin") | Some("linuxmint") => Distribution::Debian,
+            Some("archarm") if omarchy_installed => Distribution::Omarchy,
             Some("arch") | Some("manjaro-arm") | Some("garuda") | Some("artix") | Some("cachyos") => Distribution::Arch,
             Some("omarchy") => Distribution::Omarchy,
             Some("solus") => Distribution::Solus,
@@ -185,7 +192,7 @@ impl Distribution {
                 return Err(TopgradeError::EmptyOSReleaseFile.into());
             }
 
-            return Self::parse_os_release(&os_release);
+            return Self::parse_os_release(&os_release, omarchy_installed());
         }
 
         Err(TopgradeError::EmptyOSReleaseFile.into())
@@ -1363,8 +1370,23 @@ mod tests {
     fn test_template(os_release_file: &str, expected_distribution: Distribution) {
         let os_release = Ini::load_from_str(os_release_file).unwrap();
         assert_eq!(
-            Distribution::parse_os_release(&os_release).unwrap(),
+            Distribution::parse_os_release(&os_release, false).unwrap(),
             expected_distribution
+        );
+    }
+
+    #[test]
+    fn test_omarchy_arm() {
+        let os_release = Ini::load_from_str(include_str!("os_release/omarchy-arm")).unwrap();
+        // Omarchy installed: archarm is treated as Omarchy.
+        assert_eq!(
+            Distribution::parse_os_release(&os_release, true).unwrap(),
+            Distribution::Omarchy
+        );
+        // Plain Arch Linux ARM: stays Arch.
+        assert_eq!(
+            Distribution::parse_os_release(&os_release, false).unwrap(),
+            Distribution::Arch
         );
     }
 
