@@ -24,7 +24,7 @@ clap_mangen = "0.3"
 walkdir = "2.5"
 console = "0.16"
 crossterm = { version = "0.29", default-features = false, features = ["bracketed-paste", "events", "use-dev-tty", "windows"] }
-chrono = "0.4"
+jiff = "1.0"
 glob = "0.3"
 strum = { version = "0.28.0", features = ["derive"] }
 thiserror = "2.0"
@@ -96,7 +96,7 @@ reqwest = { version = "0.13.5", features = ["blocking", "json"] }
 
 [target.'cfg(windows)'.dependencies]
 is_elevated = "0.1"
-parselnk = "0.1"
+parselnk = { version = "0.1", default-features = false }
 self_update_crate = { version = "1.0", default-features = false, optional = true, package = "self_update", features = ["archive-zip", "compression-zip-deflate", "github", "rustls", "reqwest", "progress-bar"] }
 windows = { version = "0.62", features = ["Win32_System_Console"] }
 windows-registry = "0.6"

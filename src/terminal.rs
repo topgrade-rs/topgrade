@@ -6,7 +6,6 @@ use std::process::Command;
 use std::sync::{LazyLock, Mutex};
 use std::time::Duration;
 
-use chrono::{Local, Timelike};
 use color_eyre::Result;
 use color_eyre::eyre;
 use color_eyre::eyre::Context;
@@ -14,6 +13,7 @@ use color_eyre::eyre::OptionExt;
 use console::{Term, measure_text_width, style};
 use crossterm::event::{DisableBracketedPaste, EnableBracketedPaste, Event, KeyCode, KeyEventKind, read};
 use crossterm::terminal::{disable_raw_mode, enable_raw_mode};
+use jiff::ZonedDateTime;
 use notify_rust::{Notification, Timeout};
 use rust_i18n::t;
 use tracing::{debug, error};
@@ -154,7 +154,7 @@ impl Terminal {
             self.notify_desktop(message.as_ref(), Some(Duration::from_secs(5)));
         }
 
-        let now = Local::now();
+        let now = ZonedDateTime::now();
         let message = if self.display_time {
             format!(
                 "{}{:02}:{:02}:{:02} - {}",
