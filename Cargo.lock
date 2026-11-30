@@ -1472,7 +1472,7 @@ dependencies = [
  "tokio",
  "tower-service",
  "tracing",
- "windows-registry",
+ "windows-registry 0.6.1",
 ]
 
 [[package]]
@@ -3532,7 +3532,7 @@ dependencies = [
  "which 8.0.6",
  "wildmatch",
  "windows 0.62.2",
- "windows-registry",
+ "windows-registry 0.101.0",
 ]
 
 [[package]]
@@ -4142,6 +4142,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5"
 
 [[package]]
+name = "windows-link"
+version = "0.101.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f4e57b2aae53a240c62b65069a63eaf8d5fa747f5d0d8e670c5210a98847bce4"
+
+[[package]]
 name = "windows-numerics"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4173,6 +4179,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "windows-registry"
+version = "0.101.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "12fbe4d85e19fcacc2735a3585205c4fb144b6a434db14d4c17919f2caca2ae7"
+dependencies = [
+ "windows-link 0.101.0",
+ "windows-result 0.101.0",
+ "windows-strings 0.101.0",
+]
+
+[[package]]
 name = "windows-result"
 version = "0.3.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4191,6 +4208,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "windows-result"
+version = "0.101.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a02baed928b12dbc90e3a37d1504af179d275e13427510f6bcded0607c9251a7"
+dependencies = [
+ "windows-link 0.101.0",
+]
+
+[[package]]
 name = "windows-strings"
 version = "0.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4206,6 +4232,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7837d08f69c77cf6b07689544538e017c1bfcf57e34b4c0ff58e6c2cd3b37091"
 dependencies = [
  "windows-link 0.2.1",
+]
+
+[[package]]
+name = "windows-strings"
+version = "0.101.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3301e29c2a308301e0e84fe4242684b1310864f3e15aba65b4ae41f1a44f7f95"
+dependencies = [
+ "windows-link 0.101.0",
 ]
 
 [[package]]
