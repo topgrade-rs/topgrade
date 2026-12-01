@@ -1,7 +1,6 @@
 use color_eyre::eyre::Context;
 use color_eyre::eyre::Result;
 use color_eyre::eyre::{OptionExt, bail, eyre};
-#[cfg(unix)]
 use etcetera::BaseStrategy;
 use itertools::Itertools;
 use jetbrains_toolbox_updater::{FindError, find_jetbrains_toolbox, update_jetbrains_toolbox};
