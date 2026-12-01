@@ -43,7 +43,8 @@ impl Display for NPMVariant {
 struct Npm {
     command: PathBuf,
     variant: NPMVariant,
-    bash_path: Option<String>,
+    /// If set, run the command through this interactive Bash, so it gets the user's shell PATH.
+    bash: Option<PathBuf>,
 }
 
 impl Npm {
@@ -51,8 +52,18 @@ impl Npm {
         Self {
             command,
             variant,
-            bash_path: None,
+            bash: None,
         }
+    }
+
+    /// The command line to run inside `bash -ic`, e.g. `'/usr/bin/pnpm' root -g`.
+    fn interactive_bash_line(&self, args: &[&str]) -> String {
+        let mut line = shell_words::quote(&self.command.to_string_lossy()).into_owned();
+        for arg in args {
+            line.push(' ');
+            line.push_str(arg);
+        }
+        line
     }
 
     /// Is the "NPM" version larger than 8.11.0?
@@ -74,14 +85,16 @@ impl Npm {
     #[cfg(target_os = "linux")]
     fn root(&self, ctx: &ExecutionContext) -> Result<PathBuf> {
         let args = ["root", self.global_location_arg(ctx)];
-        let mut command = ctx.execute(&self.command).always();
-        if let Some(path) = &self.bash_path {
-            command.env("PATH", path);
-        }
-        command
-            .args(args)
-            .output_checked_utf8()
-            .map(|s| PathBuf::from(s.stdout.trim()))
+        let output = if let Some(bash) = &self.bash {
+            ctx.execute(bash)
+                .always()
+                .arg("-ic")
+                .arg(self.interactive_bash_line(&args))
+                .output_checked_utf8()?
+        } else {
+            ctx.execute(&self.command).always().args(args).output_checked_utf8()?
+        };
+        Ok(PathBuf::from(output.stdout.trim()))
     }
 
     fn version(&self, ctx: &ExecutionContext) -> Result<Version> {
@@ -99,12 +112,13 @@ impl Npm {
         if use_sudo {
             let sudo = ctx.require_sudo()?;
             sudo.execute(ctx, &self.command)?.args(args).status_checked()?;
+        } else if let Some(bash) = &self.bash {
+            ctx.execute(bash)
+                .arg("-ic")
+                .arg(self.interactive_bash_line(&args))
+                .status_checked()?;
         } else {
-            let mut command = ctx.execute(&self.command);
-            if let Some(path) = &self.bash_path {
-                command.env("PATH", path);
-            }
-            command.args(args).status_checked()?;
+            ctx.execute(&self.command).args(args).status_checked()?;
         }
 
         Ok(())
@@ -385,24 +399,6 @@ pub fn run_npm_upgrade(ctx: &ExecutionContext) -> Result<()> {
     }
 }
 
-#[cfg(target_os = "linux")]
-fn pnpm_bash_path(ctx: &ExecutionContext) -> Result<String> {
-    let bash = require("bash")?;
-    let output = ctx
-        .execute(&bash)
-        .always()
-        .args(["-ic", r#"printf '\0%s\0' "$PATH""#])
-        .output_checked_utf8()?;
-
-    // Separate PATH from any text printed by Bash startup files.
-    output
-        .stdout
-        .split('\0')
-        .nth(1)
-        .map(str::to_owned)
-        .ok_or_else(|| color_eyre::eyre::eyre!("Bash did not return PATH"))
-}
-
 pub fn run_pnpm_upgrade(ctx: &ExecutionContext) -> Result<()> {
     let pnpm = require("pnpm").map(|b| Npm::new(b, NPMVariant::Pnpm))?;
 
@@ -411,9 +407,9 @@ pub fn run_pnpm_upgrade(ctx: &ExecutionContext) -> Result<()> {
     #[cfg(target_os = "linux")]
     {
         let mut pnpm = pnpm;
-        match pnpm_bash_path(ctx) {
-            Ok(path) => pnpm.bash_path = Some(path),
-            Err(err) => debug!("Could not read PATH from interactive Bash: {err}"),
+        match require("bash") {
+            Ok(bash) => pnpm.bash = Some(bash),
+            Err(err) => debug!("Bash not found, running pnpm directly: {err}"),
         }
         pnpm.upgrade(ctx, should_use_sudo(&pnpm, ctx)?)
     }
