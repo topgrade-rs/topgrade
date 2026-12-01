@@ -990,7 +990,6 @@ pub(crate) fn default_steps() -> Vec<Step> {
         Ollama,
         Zigup,
         JetbrainsToolbox,
-        AndroidSdk,
         AndroidStudio,
         JetbrainsAqua,
         JetbrainsClion,
@@ -1024,6 +1023,7 @@ pub(crate) fn default_steps() -> Vec<Step> {
         Zed,
         LucidLink,
         Tailscale,
+        AndroidSdk,
         // Steps that should run last
         // Runs `sudo -k` at startup, which drops cached sudo credentials for every later step
         BrewFormula,

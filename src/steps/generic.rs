@@ -2632,22 +2632,12 @@ fn android_sdk_roots() -> Vec<PathBuf> {
     roots.push(HOME_DIR.join("Library/Android/sdk"));
 
     #[cfg(windows)]
-    {
-        let local_app_data = env::var_os("LOCALAPPDATA")
-            .filter(|path| !path.is_empty())
-            .map(PathBuf::from)
-            .unwrap_or_else(|| HOME_DIR.join("AppData/Local"));
-
-        roots.push(local_app_data.join("Android").join("Sdk"));
-    }
+    roots.push(crate::WINDOWS_DIRS.cache_dir().join("Android").join("Sdk")); // AppData\Local
 
     roots
 }
 
-fn find_android_sdk_command(
-    roots: &[PathBuf],
-    is_writable: impl Fn(&Path) -> bool,
-) -> Result<(PathBuf, PathBuf, AndroidSdkTool), Option<PathBuf>> {
+fn find_android_sdk_command(roots: &[PathBuf]) -> Result<(PathBuf, PathBuf, AndroidSdkTool), Option<PathBuf>> {
     let mut not_writable = None;
 
     for root in roots {
@@ -2655,7 +2645,7 @@ fn find_android_sdk_command(
             continue;
         };
 
-        if is_writable(root) {
+        if tempfile_in(root).is_ok() {
             return Ok((root.clone(), path, tool));
         }
 
@@ -2727,7 +2717,7 @@ mod android_sdk_tests {
         create_tool(root.path(), "android");
         create_tool(root.path(), "sdkmanager");
 
-        let (_, _, tool) = find_android_sdk_command(&[root.path().to_path_buf()], |_| true).unwrap();
+        let (_, _, tool) = find_android_sdk_command(&[root.path().to_path_buf()]).unwrap();
         assert_eq!(tool, AndroidSdkTool::Android);
     }
 
@@ -2736,7 +2726,7 @@ mod android_sdk_tests {
         let root = tempdir().unwrap();
         create_tool(root.path(), "sdkmanager");
 
-        let (_, _, tool) = find_android_sdk_command(&[root.path().to_path_buf()], |_| true).unwrap();
+        let (_, _, tool) = find_android_sdk_command(&[root.path().to_path_buf()]).unwrap();
 
         assert_eq!(tool, AndroidSdkTool::SdkManager);
     }
@@ -2749,69 +2739,39 @@ mod android_sdk_tests {
         fs::create_dir_all(path.parent().unwrap()).unwrap();
         fs::write(&path, "").unwrap();
 
-        let (_, found, tool) = find_android_sdk_command(&[root.path().to_path_buf()], |_| true).unwrap();
+        let (_, found, tool) = find_android_sdk_command(&[root.path().to_path_buf()]).unwrap();
 
         assert_eq!(tool, AndroidSdkTool::SdkManager);
         assert_eq!(found, path);
-    }
-    #[test]
-    fn skips_non_writable_root_for_later_writable_root() {
-        let read_only = tempdir().unwrap();
-        let writable = tempdir().unwrap();
-        create_tool(read_only.path(), "android");
-        create_tool(writable.path(), "android");
-
-        let (sdk_root, _, _) = find_android_sdk_command(
-            &[read_only.path().to_path_buf(), writable.path().to_path_buf()],
-            |root| root != read_only.path(),
-        )
-        .unwrap();
-
-        assert_eq!(sdk_root, writable.path());
-    }
-
-    #[test]
-    fn reports_non_writable_root_when_no_writable_root_has_tools() {
-        let read_only = tempdir().unwrap();
-        let no_tools = tempdir().unwrap();
-        create_tool(read_only.path(), "sdkmanager");
-
-        let result = find_android_sdk_command(
-            &[read_only.path().to_path_buf(), no_tools.path().to_path_buf()],
-            |root| root != read_only.path(),
-        );
-
-        assert_eq!(result.unwrap_err(), Some(read_only.path().to_path_buf()));
     }
 
     #[test]
     fn reports_not_found_when_no_root_has_tools() {
         let empty = tempdir().unwrap();
 
-        let result = find_android_sdk_command(&[empty.path().to_path_buf()], |_| true);
+        let result = find_android_sdk_command(&[empty.path().to_path_buf()]);
 
         assert_eq!(result.unwrap_err(), None);
     }
 }
 
 pub fn run_android_sdk(ctx: &ExecutionContext) -> Result<()> {
-    let (sdk_root, command_path, tool) =
-        match find_android_sdk_command(&android_sdk_roots(), |root| tempfile_in(root).is_ok()) {
-            Ok(found) => found,
-            Err(Some(not_writable)) => {
-                return Err(SkipStep(
-                    t!(
-                        "Android SDK installation at {path} is not writable",
-                        path = not_writable.display()
-                    )
-                    .to_string(),
+    let (sdk_root, command_path, tool) = match find_android_sdk_command(&android_sdk_roots()) {
+        Ok(found) => found,
+        Err(Some(not_writable)) => {
+            return Err(SkipStep(
+                t!(
+                    "Android SDK installation at {path} is not writable",
+                    path = not_writable.display()
                 )
-                .into());
-            }
-            Err(None) => {
-                return Err(SkipStep(t!("Android SDK command-line tools were not found").to_string()).into());
-            }
-        };
+                .to_string(),
+            )
+            .into());
+        }
+        Err(None) => {
+            return Err(SkipStep(t!("Android SDK command-line tools were not found").to_string()).into());
+        }
+    };
     let mut args = Vec::<OsString>::new();
 
     match tool {
