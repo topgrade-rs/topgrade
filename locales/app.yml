@@ -81,6 +81,15 @@ _version: 2
   zh_TW: "將自行更新"
   de: "Würde sich selbst aktualisieren"
   ko: "자체 업데이트를 수행할 예정입니다"
+"Topgrade was installed with WinGet":
+  en: "Topgrade was installed with WinGet"
+  lt: "Topgrade įdiegtas naudojant WinGet"
+  es: "Topgrade se instaló con WinGet"
+  fr: "Topgrade a été installé avec WinGet"
+  zh_CN: "Topgrade 是通过 WinGet 安装的"
+  zh_TW: "Topgrade 是透過 WinGet 安裝的"
+  de: "Topgrade wurde mit WinGet installiert"
+  ko: "Topgrade가 WinGet으로 설치되었습니다"
 "Pulling":
   en: "Pulling"
   lt: "Traukiama"
