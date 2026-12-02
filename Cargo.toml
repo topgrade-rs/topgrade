@@ -6,7 +6,7 @@ keywords = ["upgrade", "update"]
 license = "GPL-3.0-or-later"
 repository = "https://github.com/topgrade-rs/topgrade"
 rust-version = "1.88.0"
-version = "17.15.0"
+version = "17.17.0"
 exclude = ["doc/screenshot.gif"]
 edition = "2024"
 
@@ -24,7 +24,7 @@ clap_mangen = "0.3"
 walkdir = "2.5"
 console = "0.16"
 crossterm = { version = "0.29", default-features = false, features = ["bracketed-paste", "events", "use-dev-tty", "windows"] }
-chrono = "0.4"
+jiff = "1.0"
 glob = "0.3"
 strum = { version = "0.28.0", features = ["derive"] }
 thiserror = "2.0"
@@ -50,6 +50,7 @@ serde_json = "1.0.145"
 itertools = "0.15.0"
 clap-cargo = "0.19.0"
 edit = "0.1.5"
+base64 = "0.23.1"
 
 # Temporary transitive dependency pins
 rust-i18n-support = "=4.2.1"
@@ -86,7 +87,7 @@ assets = [
 system_shutdown = "4.1.0"
 
 [target.'cfg(unix)'.dependencies]
-nix = { version = "0.31", features = ["hostname", "signal", "user"] }
+nix = { version = "0.32", features = ["hostname", "signal", "user"] }
 rust-ini = "0.21"
 self_update_crate = { version = "1.0", default-features = false, optional = true, package = "self_update", features = ["archive-tar", "compression-tar-gz", "github", "rustls", "reqwest", "progress-bar"] }
 
@@ -95,10 +96,10 @@ reqwest = { version = "0.13.5", features = ["blocking", "json"] }
 
 [target.'cfg(windows)'.dependencies]
 is_elevated = "0.1"
-parselnk = "0.1"
+parselnk = { version = "0.1", default-features = false }
 self_update_crate = { version = "1.0", default-features = false, optional = true, package = "self_update", features = ["archive-zip", "compression-zip-deflate", "github", "rustls", "reqwest", "progress-bar"] }
-windows = { version = "0.62", features = ["Win32_System_Console"] }
-windows-registry = "0.6"
+windows = { version = "0.101", features = ["Win32_System_Console"] }
+windows-registry = "0.101"
 
 [profile.release]
 lto = true

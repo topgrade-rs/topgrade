@@ -19,7 +19,7 @@ use std::path::{Component, Path, PathBuf};
 use std::sync::LazyLock;
 use std::{fs, io::Write};
 use sysinfo::{ProcessRefreshKind, RefreshKind, System, UpdateKind};
-use tempfile::tempfile_in;
+use tempfile::{tempdir, tempfile_in};
 use tracing::{debug, error, warn};
 
 use crate::HOME_DIR;
@@ -1517,7 +1517,7 @@ pub fn run_stack_update(ctx: &ExecutionContext) -> Result<()> {
     }
 
     let stack = require("stack")?;
-    print_separator("stack");
+    print_separator("Stack");
 
     ctx.execute(stack).arg("upgrade").status_checked()
 }
@@ -1949,6 +1949,15 @@ pub fn spicetify_upgrade(ctx: &ExecutionContext) -> Result<()> {
     ctx.execute(spicetify).arg("upgrade").status_checked()
 }
 
+pub fn run_crowdsec_hub_upgrade(ctx: &ExecutionContext) -> Result<()> {
+    let cscli = require("cscli")?;
+
+    print_separator("CrowdSec Hub");
+    let sudo = ctx.require_sudo()?;
+    sudo.execute(ctx, &cscli)?.args(["hub", "update"]).status_checked()?;
+    sudo.execute(ctx, &cscli)?.args(["hub", "upgrade"]).status_checked()
+}
+
 pub fn run_ghcli_extensions_upgrade(ctx: &ExecutionContext) -> Result<()> {
     let gh = require("gh")?;
     let result = ctx
@@ -2100,8 +2109,10 @@ pub fn run_freshclam(ctx: &ExecutionContext) -> Result<()> {
 
 /// Involve `pio upgrade` to update PlatformIO core.
 pub fn run_platform_io(ctx: &ExecutionContext) -> Result<()> {
-    // We use the full path because by default the binary is not in `PATH`:
+    // We check the full path, because by default the binary is not in `PATH`:
     // https://github.com/topgrade-rs/topgrade/issues/754#issuecomment-2020537559
+    // We still use the PATH version if available, because the python executable used can differ
+    //  based on which is used.
     #[cfg(unix)]
     fn bin_path() -> PathBuf {
         HOME_DIR.join(".platformio/penv/bin/pio")
@@ -2111,7 +2122,7 @@ pub fn run_platform_io(ctx: &ExecutionContext) -> Result<()> {
         HOME_DIR.join(".platformio/penv/Scripts/pio.exe")
     }
 
-    let bin_path = require(bin_path())?;
+    let bin_path = require("pio").or_else(|_| require(bin_path()))?;
 
     print_separator("PlatformIO Core");
 
@@ -2777,11 +2788,21 @@ pub fn run_claude_code_plugins(ctx: &ExecutionContext) -> Result<()> {
     })?;
     let marketplaces: HashSet<String> = marketplaces.into_iter().map(|m| m.name).collect();
 
-    let output = ctx
-        .execute(&claude)
+    // The list was reported cut at 64 KiB when read from a pipe, so it goes through a file:
+    // https://github.com/topgrade-rs/topgrade/pull/2062#issuecomment-4703754240
+    let temp_dir = tempdir().context("Failed to create temp dir for `claude plugin list`")?;
+    let json_path = temp_dir.path().join("plugins.json");
+    let json_file = fs::File::create(&json_path).context("Failed to create temp file for `claude plugin list`")?;
+
+    ctx.execute(&claude)
         .args(["plugin", "list", "--json"])
-        .output_checked_utf8()?;
-    let plugins: Vec<ClaudePlugin> = serde_json::from_str(&output.stdout).wrap_err_with(|| {
+        .stdout(json_file)
+        .output_checked()?;
+
+    let plugins: Vec<ClaudePlugin> = serde_json::from_reader(std::io::BufReader::new(
+        fs::File::open(&json_path).context("Failed to read `claude plugin list --json` output")?,
+    ))
+    .wrap_err_with(|| {
         output_changed_message!(
             "claude plugin list --json",
             "json output is invalid or does not match expected structure"
@@ -2803,6 +2824,15 @@ pub fn run_claude_code_plugins(ctx: &ExecutionContext) -> Result<()> {
         cmd.args(["plugin", "update", &plugin.id, "--scope", &plugin.scope]);
 
         if let Some(path) = &plugin.project_path {
+            // Claude Code keeps project installs of deleted projects (e.g. removed worktrees) in its list
+            if !path.is_dir() {
+                debug!(
+                    "Skipping plugin {}: project {} no longer exists",
+                    plugin.id,
+                    path.display()
+                );
+                continue;
+            }
             cmd.current_dir(path);
         }
         if let Err(e) = cmd.status_checked() {
@@ -2829,6 +2859,25 @@ pub fn run_codex(ctx: &ExecutionContext) -> Result<()> {
 
     print_separator("Codex");
     ctx.execute(codex).arg("update").status_checked()
+}
+
+pub fn run_lerd(ctx: &ExecutionContext) -> Result<()> {
+    let lerd = require("lerd")?;
+
+    // `lerd update` performs a self-update and only works for script/source
+    // installs, which live under `~/.local/bin`; packaged installs (apt, dnf,
+    // Homebrew) defer updates to the package manager.
+    let local_bin = HOME_DIR.join(".local/bin");
+    if !lerd.starts_with(&local_bin) {
+        return Err(SkipStep(format!(
+            "lerd is not installed under {}; update it via its package manager",
+            local_bin.display()
+        ))
+        .into());
+    }
+
+    print_separator("Lerd");
+    ctx.execute(lerd).arg("update").status_checked()
 }
 
 pub fn run_falconf(ctx: &ExecutionContext) -> Result<()> {
@@ -3257,13 +3306,21 @@ pub fn run_lucidlink(ctx: &ExecutionContext) -> Result<()> {
     sudo.execute(ctx, &lucidlink)?.arg("update").status_checked()
 }
 
+#[cfg(any(target_os = "windows", target_os = "macos"))]
 pub fn run_tailscale(ctx: &ExecutionContext) -> Result<()> {
     let tailscale = require("tailscale")?;
+
+    if tailscale.starts_with("/opt/homebrew/") {
+        return Err(SkipStep("Tailscale is installed via homebrew".to_string()).into());
+    }
 
     print_separator("Tailscale");
 
     let sudo = ctx.require_sudo()?;
-    sudo.execute(ctx, &tailscale)?.arg("update").status_checked()
+    sudo.execute(ctx, &tailscale)?
+        .arg("update")
+        .arg_if(ctx.config().yes(Step::Tailscale), "--yes")
+        .status_checked()
 }
 
 pub fn run_dprint_self_update(ctx: &ExecutionContext) -> Result<()> {

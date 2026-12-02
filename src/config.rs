@@ -356,6 +356,8 @@ pub struct Vim {
     force_plug_update: Option<bool>,
 
     vim_pack_prune: Option<bool>,
+
+    show_output: Option<bool>,
 }
 
 #[derive(Deserialize, Default, Debug, Merge)]
@@ -989,11 +991,11 @@ pub struct CommandLineArgs {
     pub log_filter: String,
 
     /// Print completion script for the given shell and exit
-    #[arg(long, value_enum, hide = true)]
+    #[arg(long, value_enum)]
     pub gen_completion: Option<Shell>,
 
     /// Print roff manpage and exit
-    #[arg(long, hide = true)]
+    #[arg(long)]
     pub gen_manpage: bool,
 
     /// Don't update Topgrade
@@ -1497,7 +1499,7 @@ impl Config {
             .unwrap_or(false)
     }
 
-    /// Should use sudo for Winget
+    /// Should use sudo for WinGet
     pub fn winget_use_sudo(&self) -> bool {
         self.config_file
             .windows
@@ -1575,6 +1577,15 @@ impl Config {
             .vim
             .as_ref()
             .and_then(|c| c.vim_pack_prune)
+            .unwrap_or(false)
+    }
+
+    /// Whether to show the full Vim/Neovim plugin upgrade output
+    pub fn vim_show_output(&self) -> bool {
+        self.config_file
+            .vim
+            .as_ref()
+            .and_then(|c| c.show_output)
             .unwrap_or(false)
     }
 

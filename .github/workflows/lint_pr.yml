@@ -1,7 +1,7 @@
 name: 'Lint PR'
 
 on:
-  pull_request_target: # zizmor: ignore[dangerous-triggers] this is the only way, and we're not running user code
+  pull_request:
     types:
       - opened
       - edited
@@ -17,10 +17,10 @@ concurrency:
 jobs:
   main:
     name: Validate PR title # zizmor: ignore[concurrency-limits] see above
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     permissions:
       pull-requests: read # amannn/action-semantic-pull-request
     steps:
-      - uses: amannn/action-semantic-pull-request@48f256284bd46cdaab1048c3721360e808335d50 # v6.1.1
+      - uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

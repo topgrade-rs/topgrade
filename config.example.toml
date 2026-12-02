@@ -323,11 +323,11 @@
 # manager such as Scoop or Cargo
 # self_rename = true
 
-# Use sudo to elevate privileges for the Windows Package Manager (winget)
-# Only use this option if you want to run the Winget step in sudo-mode.
-# Running winget in sudo-mode is generally not recommended, as not every
+# Use sudo to elevate privileges for the Windows Package Manager (WinGet)
+# Only use this option if you want to run the WinGet step in sudo-mode.
+# Running WinGet in sudo-mode is generally not recommended, as not every
 # package supports installing / upgrading in sudo-mode, and it may cause issues
-# with some packages or may even cause the Winget-step to fail.
+# with some packages or may even cause the WinGet step to fail.
 # If any problems occur, please try running Topgrade without this option first
 # before reporting an issue.
 # (default: false)
@@ -398,6 +398,9 @@
 # force_plug_update = true
 # For Neovim's `vim.pack`, remove inactive packages before updating
 # vim_pack_prune = true
+# Show captured Vim/Neovim plugin upgrade output on success (default: false)
+# Output is always shown on failure
+# show_output = true
 
 
 [firmware]

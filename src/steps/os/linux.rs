@@ -84,6 +84,7 @@ pub enum Distribution {
     Gentoo,
     NILRT,
     OpenMandriva,
+    Omarchy,
     OpenSuseTumbleweed,
     PCLinuxOS,
     Suse,
@@ -120,6 +121,7 @@ impl Distribution {
             Some("void") => Distribution::Void,
             Some("debian") | Some("pureos") | Some("Deepin") | Some("linuxmint") => Distribution::Debian,
             Some("arch") | Some("manjaro-arm") | Some("garuda") | Some("artix") | Some("cachyos") => Distribution::Arch,
+            Some("omarchy") => Distribution::Omarchy,
             Some("solus") => Distribution::Solus,
             Some("gentoo") | Some("funtoo") => Distribution::Gentoo,
             Some("exherbo") => Distribution::Exherbo,
@@ -176,6 +178,12 @@ impl Distribution {
             return Ok(Distribution::Bedrock);
         }
 
+        // Omarchy on Arm keeps Arch Linux ARM's os-release (`ID=archarm`),
+        // so check for an Omarchy install before reading os-release.
+        if PathBuf::from("/usr/share/omarchy").exists() {
+            return Ok(Distribution::Omarchy);
+        }
+
         if PathBuf::from(OS_RELEASE_PATH).exists() {
             let os_release = Ini::load_from_file(OS_RELEASE_PATH)?;
 
@@ -195,6 +203,7 @@ impl Distribution {
             Distribution::Chimera => upgrade_chimera_linux(ctx),
             Distribution::Wolfi => upgrade_wolfi_linux(ctx),
             Distribution::Arch => archlinux::upgrade_arch_linux(ctx),
+            Distribution::Omarchy => upgrade_omarchy(ctx),
             Distribution::CentOS | Distribution::Fedora => upgrade_redhat(ctx),
             Distribution::FedoraImmutable => upgrade_fedora_immutable(ctx),
             Distribution::ClearLinux => upgrade_clearlinux(ctx),
@@ -321,6 +330,15 @@ fn upgrade_nobara(ctx: &ExecutionContext) -> Result<()> {
 
     // See https://wiki.nobaraproject.org/general-usage/troubleshooting/update-system
     ctx.execute(&nobara_sync).status_checked()
+}
+
+fn upgrade_omarchy(ctx: &ExecutionContext) -> Result<()> {
+    let omarchy = require("omarchy")?;
+
+    ctx.execute(&omarchy)
+        .arg("update")
+        .arg_if(ctx.config().yes(Step::System), "-y")
+        .status_checked()
 }
 
 fn upgrade_nilrt(ctx: &ExecutionContext) -> Result<()> {
@@ -977,7 +995,7 @@ pub fn run_snap(ctx: &ExecutionContext) -> Result<()> {
     if !PathBuf::from("/var/snapd.socket").exists() && !PathBuf::from("/run/snapd.socket").exists() {
         return Err(SkipStep(t!("Snapd socket does not exist").to_string()).into());
     }
-    print_separator("snap");
+    print_separator("Snap");
 
     let sudo = ctx.require_sudo()?;
     sudo.execute(ctx, &snap)?.arg("refresh").status_checked()
@@ -1056,6 +1074,25 @@ pub fn run_dkp_pacman_update(ctx: &ExecutionContext) -> Result<()> {
     Ok(())
 }
 
+pub fn run_dms_plugins(ctx: &ExecutionContext) -> Result<()> {
+    let dms = require("dms")?;
+
+    let help = ctx
+        .execute(&dms)
+        .always()
+        .args(["plugins", "update", "--help"])
+        .output_checked_utf8();
+
+    if !help.as_ref().is_ok_and(|help| help.stdout.contains("--all")) {
+        debug!("DMS plugins update result {help:?}");
+        return Err(SkipStep(t!("DMS cannot update all plugins").to_string()).into());
+    }
+
+    print_separator("DMS Plugins");
+
+    ctx.execute(dms).args(["plugins", "update", "--all"]).status_checked()
+}
+
 pub fn run_config_update(ctx: &ExecutionContext) -> Result<()> {
     // The `config_update` step always requests user input, so when running with `--yes` we need to skip the step entirely
     if ctx.config().yes(Step::ConfigUpdate) {
@@ -1113,9 +1150,13 @@ pub fn run_waydroid(ctx: &ExecutionContext) -> Result<()> {
     // Session:        STOPPED
     // Vendor type:    MAINLINE
     // ```
-    let session = status
-        .stdout
-        .lines()
+    let mut lines = status.stdout.lines().peekable();
+    if let Some(line) = lines.peek()
+        && line.starts_with("Waydroid is not initialized")
+    {
+        return Err(SkipStep(line.to_string()).into());
+    }
+    let session = lines
         .find(|line| line.contains("Session:"))
         .ok_or_else(|| eyre!(output_changed_message!("waydroid status", "should contain `Session:`")))?;
     let is_container_running = session.contains("RUNNING");
@@ -1157,6 +1198,21 @@ pub fn run_auto_cpufreq(ctx: &ExecutionContext) -> Result<()> {
     sudo.execute(ctx, &auto_cpu_freq)?.arg("--update").status_checked()
 }
 
+pub fn run_cpak(ctx: &ExecutionContext) -> Result<()> {
+    let cpak = require("cpak")?;
+    print_separator("cpak");
+
+    ctx.execute(&cpak).arg("self-update").status_checked()?;
+    ctx.execute(&cpak)
+        .arg("update")
+        .arg_if(ctx.config().yes(Step::Cpak), "--non-interactive")
+        .status_checked()?;
+    if ctx.config().cleanup() {
+        ctx.execute(&cpak).args(["gc", "--apply"]).status_checked()?;
+    }
+    Ok(())
+}
+
 pub fn run_gearlever(ctx: &ExecutionContext) -> Result<()> {
     let native = require("gearlever").is_ok();
 
@@ -1166,21 +1222,26 @@ pub fn run_gearlever(ctx: &ExecutionContext) -> Result<()> {
 
     print_separator(if native { "Gear Lever" } else { "Gear Lever (Flatpak)" });
 
-    let mut list_updates = if native {
-        ctx.execute(require("gearlever")?).always()
-    } else {
-        let flatpak = require("flatpak")?;
-        let mut cmd = ctx.execute(&flatpak).always();
-        cmd.args(["run", "it.mijorus.gearlever"]);
-        cmd
-    };
-    list_updates.arg("--list-updates");
+    // Checking for updates first avoids Gear Lever's update prompt when there is nothing to
+    // update. In a dry run, skip the check so that the update command is printed instead of
+    // running Gear Lever.
+    if !ctx.run_type().dry() {
+        let mut list_updates = if native {
+            ctx.execute(require("gearlever")?)
+        } else {
+            let flatpak = require("flatpak")?;
+            let mut cmd = ctx.execute(&flatpak);
+            cmd.args(["run", "it.mijorus.gearlever"]);
+            cmd
+        };
+        list_updates.arg("--list-updates");
 
-    let list_output = list_updates.output_checked_utf8()?;
-    if list_output.stdout.trim() == "No updates available" {
-        std::io::stdout().write_all(list_output.stdout.as_bytes())?;
-        std::io::stderr().write_all(list_output.stderr.as_bytes())?;
-        return Ok(());
+        let list_output = list_updates.output_checked_utf8()?;
+        if list_output.stdout.trim() == "No updates available" {
+            std::io::stdout().write_all(list_output.stdout.as_bytes())?;
+            std::io::stderr().write_all(list_output.stderr.as_bytes())?;
+            return Ok(());
+        }
     }
 
     let mut cmd = if native {
@@ -1468,6 +1529,11 @@ mod tests {
     #[test]
     fn test_garuda() {
         test_template(include_str!("os_release/garuda"), Distribution::Arch);
+    }
+
+    #[test]
+    fn test_omarchy() {
+        test_template(include_str!("os_release/omarchy"), Distribution::Omarchy);
     }
 
     #[test]

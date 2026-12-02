@@ -55,6 +55,10 @@ pub enum Step {
     Conda,
     ConfigUpdate,
     Containers,
+    Cpak,
+    // This name is miscapitalized on purpose, so the CLI name is
+    //  `crowdsec_hub` instead of `crowd_sec_hub`.
+    CrowdsecHub,
     Cursor,
     CursorAgent,
     CustomCommands,
@@ -62,6 +66,7 @@ pub enum Step {
     Deno,
     Distrobox,
     DkpPacman,
+    DmsPlugins,
     Dotnet,
     Dprint,
     DprintPlugins,
@@ -114,6 +119,7 @@ pub enum Step {
     Kakoune,
     Krew,
     Lensfun,
+    Lerd,
     LucidLink,
     Lure,
     Macports,
@@ -333,6 +339,12 @@ impl Step {
                 runner.execute(*self, "config-update", || linux::run_config_update(ctx))?
             }
             Containers => runner.execute(*self, "Containers", || containers::run_containers(ctx))?,
+            Cpak =>
+            {
+                #[cfg(target_os = "linux")]
+                runner.execute(*self, "cpak", || linux::run_cpak(ctx))?
+            }
+            CrowdsecHub => runner.execute(*self, "CrowdSec Hub", || generic::run_crowdsec_hub_upgrade(ctx))?,
             Cursor => runner.execute(*self, "Cursor extensions", || {
                 generic::run_cursor_extensions_update(ctx)
             })?,
@@ -362,6 +374,11 @@ impl Step {
             {
                 #[cfg(target_os = "linux")]
                 runner.execute(*self, "dkp-pacman", || linux::run_dkp_pacman_update(ctx))?
+            }
+            DmsPlugins =>
+            {
+                #[cfg(target_os = "linux")]
+                runner.execute(*self, "DMS Plugins", || linux::run_dms_plugins(ctx))?
             }
             Dotnet => runner.execute(*self, ".NET", || generic::run_dotnet_upgrade(ctx))?,
             Dprint => runner.execute(*self, "dprint", || generic::run_dprint_self_update(ctx))?,
@@ -472,6 +489,7 @@ impl Step {
             Lensfun => runner.execute(*self, "Lensfun's database update", || {
                 generic::run_lensfun_update_data(ctx)
             })?,
+            Lerd => runner.execute(*self, "Lerd", || generic::run_lerd(ctx))?,
             LucidLink => runner.execute(*self, "LucidLink", || generic::run_lucidlink(ctx))?,
             Lure =>
             {
@@ -673,7 +691,7 @@ impl Step {
             Snap =>
             {
                 #[cfg(target_os = "linux")]
-                runner.execute(*self, "snap", || linux::run_snap(ctx))?
+                runner.execute(*self, "Snap", || linux::run_snap(ctx))?
             }
             Soar =>
             {
@@ -686,7 +704,7 @@ impl Step {
                 runner.execute(*self, "Sparkle", || macos::run_sparkle(ctx))?
             }
             Spicetify => runner.execute(*self, "spicetify", || generic::spicetify_upgrade(ctx))?,
-            Stack => runner.execute(*self, "stack", || generic::run_stack_update(ctx))?,
+            Stack => runner.execute(*self, "Stack", || generic::run_stack_update(ctx))?,
             Stew => runner.execute(*self, "stew", || generic::run_stew(ctx))?,
             System => {
                 #[cfg(target_os = "linux")]
@@ -708,7 +726,11 @@ impl Step {
                 #[cfg(target_os = "openbsd")]
                 runner.execute(*self, "OpenBSD Upgrade", || openbsd::upgrade_openbsd(ctx))?
             }
-            Tailscale => runner.execute(*self, "Tailscale", || generic::run_tailscale(ctx))?,
+            Tailscale =>
+            {
+                #[cfg(any(target_os = "windows", target_os = "macos"))]
+                runner.execute(*self, "Tailscale", || generic::run_tailscale(ctx))?
+            }
             Tldr => runner.execute(*self, "tldr", || generic::run_tldr(ctx))?,
             Tlmgr => runner.execute(*self, "tlmgr", || generic::run_tlmgr_update(ctx))?,
             Tmux =>
@@ -772,7 +794,7 @@ impl Step {
             Winget =>
             {
                 #[cfg(windows)]
-                runner.execute(*self, "Winget", || windows::run_winget(ctx))?
+                runner.execute(*self, "WinGet", || windows::run_winget(ctx))?
             }
             Wsl =>
             {
@@ -817,7 +839,7 @@ impl Step {
 #[expect(clippy::too_many_lines)]
 pub(crate) fn default_steps() -> Vec<Step> {
     use Step::*;
-    // For now, SelfUpdate isn't included as it's run before the other non-steps (pre-commands, sudo, etc)
+    // For now, SelfUpdate isn't included as it's run before the other non-steps (pre-commands, etc)
     vec![
         // Steps that should run first
         // Steps that don't have to run in a particular order
@@ -853,6 +875,7 @@ pub(crate) fn default_steps() -> Vec<Step> {
         DkpPacman,
         Firmware,
         Flatpak,
+        Cpak,
         Gearlever,
         Lure,
         Waydroid,
@@ -875,6 +898,7 @@ pub(crate) fn default_steps() -> Vec<Step> {
         Tpack,
         Pearl,
         GnomeShellExtensions,
+        DmsPlugins,
         Pyenv,
         Sdkman,
         Rcm,
@@ -950,6 +974,7 @@ pub(crate) fn default_steps() -> Vec<Step> {
         Micro,
         Raco,
         Spicetify,
+        CrowdsecHub,
         GithubCliExtensions,
         GithubCliSkills,
         Bob,
@@ -959,6 +984,7 @@ pub(crate) fn default_steps() -> Vec<Step> {
         ClaudeCode,
         ClaudeCodePlugins,
         Codex,
+        Lerd,
         Opencode,
         Colima,
         Skills,
