@@ -178,6 +178,12 @@ impl Distribution {
             return Ok(Distribution::Bedrock);
         }
 
+        // Omarchy on Arm keeps Arch Linux ARM's os-release (`ID=archarm`),
+        // so check for an Omarchy install before reading os-release.
+        if PathBuf::from("/usr/share/omarchy").exists() {
+            return Ok(Distribution::Omarchy);
+        }
+
         if PathBuf::from(OS_RELEASE_PATH).exists() {
             let os_release = Ini::load_from_file(OS_RELEASE_PATH)?;
 
