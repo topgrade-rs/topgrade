@@ -1192,6 +1192,21 @@ pub fn run_auto_cpufreq(ctx: &ExecutionContext) -> Result<()> {
     sudo.execute(ctx, &auto_cpu_freq)?.arg("--update").status_checked()
 }
 
+pub fn run_cpak(ctx: &ExecutionContext) -> Result<()> {
+    let cpak = require("cpak")?;
+    print_separator("cpak");
+
+    ctx.execute(&cpak).arg("self-update").status_checked()?;
+    ctx.execute(&cpak)
+        .arg("update")
+        .arg_if(ctx.config().yes(Step::Cpak), "--non-interactive")
+        .status_checked()?;
+    if ctx.config().cleanup() {
+        ctx.execute(&cpak).args(["gc", "--apply"]).status_checked()?;
+    }
+    Ok(())
+}
+
 pub fn run_gearlever(ctx: &ExecutionContext) -> Result<()> {
     let native = require("gearlever").is_ok();
 
