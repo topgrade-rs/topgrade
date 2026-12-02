@@ -991,11 +991,11 @@ pub struct CommandLineArgs {
     pub log_filter: String,
 
     /// Print completion script for the given shell and exit
-    #[arg(long, value_enum, hide = true)]
+    #[arg(long, value_enum)]
     pub gen_completion: Option<Shell>,
 
     /// Print roff manpage and exit
-    #[arg(long, hide = true)]
+    #[arg(long)]
     pub gen_manpage: bool,
 
     /// Don't update Topgrade
