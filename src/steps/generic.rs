@@ -2636,7 +2636,7 @@ fn android_sdk_roots() -> Vec<PathBuf> {
     roots
 }
 
-fn find_android_sdk_command(roots: &[PathBuf]) -> Result<(PathBuf, PathBuf, AndroidSdkTool), Option<PathBuf>> {
+fn find_android_sdk_command(roots: &[PathBuf]) -> Result<(PathBuf, PathBuf, AndroidSdkTool)> {
     let mut not_writable = None;
 
     for root in roots {
@@ -2652,7 +2652,18 @@ fn find_android_sdk_command(roots: &[PathBuf]) -> Result<(PathBuf, PathBuf, Andr
         not_writable.get_or_insert_with(|| root.clone());
     }
 
-    Err(not_writable)
+    if let Some(not_writable) = not_writable {
+        Err(SkipStep(
+            t!(
+                "Android SDK installation at {path} is not writable",
+                path = not_writable.display()
+            )
+            .to_string(),
+        )
+        .into())
+    } else {
+        Err(SkipStep(t!("Android SDK command-line tools were not found").to_string()).into())
+    }
 }
 
 fn find_android_sdk_tool_in_root(root: &Path) -> Option<(PathBuf, AndroidSdkTool)> {
@@ -2748,29 +2759,17 @@ mod android_sdk_tests {
     fn reports_not_found_when_no_root_has_tools() {
         let empty = tempdir().unwrap();
 
-        let result = find_android_sdk_command(&[empty.path().to_path_buf()]);
+        let error = find_android_sdk_command(&[empty.path().to_path_buf()]).unwrap_err();
 
-        assert_eq!(result.unwrap_err(), None);
+        assert_eq!(
+            error.downcast_ref::<SkipStep>().unwrap().0,
+            t!("Android SDK command-line tools were not found").to_string()
+        );
     }
 }
 
 pub fn run_android_sdk(ctx: &ExecutionContext) -> Result<()> {
-    let (sdk_root, command_path, tool) = match find_android_sdk_command(&android_sdk_roots()) {
-        Ok(found) => found,
-        Err(Some(not_writable)) => {
-            return Err(SkipStep(
-                t!(
-                    "Android SDK installation at {path} is not writable",
-                    path = not_writable.display()
-                )
-                .to_string(),
-            )
-            .into());
-        }
-        Err(None) => {
-            return Err(SkipStep(t!("Android SDK command-line tools were not found").to_string()).into());
-        }
-    };
+    let (sdk_root, command_path, tool) = find_android_sdk_command(&android_sdk_roots())?;
     let mut args = Vec::<OsString>::new();
 
     match tool {
