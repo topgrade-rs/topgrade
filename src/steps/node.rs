@@ -13,6 +13,8 @@ use tracing::debug;
 
 use crate::command::CommandExt;
 use crate::terminal::{print_info, print_separator};
+#[cfg(target_os = "linux")]
+use crate::utils::which;
 use crate::utils::{PathExt, require};
 use crate::{error::SkipStep, execution_context::ExecutionContext};
 
@@ -110,6 +112,7 @@ impl Npm {
     fn upgrade(&self, ctx: &ExecutionContext, use_sudo: bool) -> Result<()> {
         let args = ["update", self.global_location_arg(ctx)];
         if use_sudo {
+            // With sudo, this is a system install, so the user's bashrc shouldn't be sourced.
             let sudo = ctx.require_sudo()?;
             sudo.execute(ctx, &self.command)?.args(args).status_checked()?;
         } else if let Some(bash) = &self.bash {
@@ -407,9 +410,9 @@ pub fn run_pnpm_upgrade(ctx: &ExecutionContext) -> Result<()> {
     #[cfg(target_os = "linux")]
     {
         let mut pnpm = pnpm;
-        match require("bash") {
-            Ok(bash) => pnpm.bash = Some(bash),
-            Err(err) => debug!("Bash not found, running pnpm directly: {err}"),
+        match which("bash")? {
+            Some(bash) => pnpm.bash = Some(bash),
+            None => debug!("Bash not found, running pnpm directly"),
         }
         pnpm.upgrade(ctx, should_use_sudo(&pnpm, ctx)?)
     }
