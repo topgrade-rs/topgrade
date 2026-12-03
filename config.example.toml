@@ -262,6 +262,11 @@
 # Off by default so only the distro's own tools update (default: false).
 # wsl_use_windows_path = false
 
+[nix]
+# Additional profiles to upgrade alongside the current user's profile.
+# (default: [])
+# additional_profiles = ["/nix/var/nix/profiles/per-user/root/profile"]
+
 [mandb]
 # Enable the mandb step (to update manual entries).
 # Mandb is updated in the background by a service on most systems by default.

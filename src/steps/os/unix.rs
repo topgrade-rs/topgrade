@@ -662,11 +662,29 @@ fn nix_get_current_profile_path(ctx: &ExecutionContext, nix: &Path) -> Result<Pa
     }
 }
 
+fn nix_profiles(current_profile: PathBuf, additional_profiles: &[String]) -> Result<Vec<(PathBuf, bool)>> {
+    let mut profiles = vec![(current_profile, false)];
+    for additional_profile in additional_profiles {
+        let profile = PathBuf::from(additional_profile);
+        if profiles.iter().any(|(existing, _)| existing == &profile) {
+            continue;
+        }
+        if !profile.exists() {
+            bail!("Configured Nix profile does not exist: {}", profile.display());
+        }
+        profiles.push((profile, true));
+    }
+    Ok(profiles)
+}
+
+fn is_modern_nix_profile(profile: &Path) -> bool {
+    profile.join("manifest.json").exists()
+}
+
 pub fn run_nix(ctx: &ExecutionContext) -> Result<()> {
     let nix = require("nix")?;
     let profile_path = nix_get_current_profile_path(ctx, &nix)?;
     debug!("nix current profile: {:?}", profile_path);
-    let manifest_json_path = profile_path.join("manifest.json");
 
     #[cfg(target_os = "macos")]
     {
@@ -677,6 +695,7 @@ pub fn run_nix(ctx: &ExecutionContext) -> Result<()> {
         }
     }
 
+    let profiles = nix_profiles(profile_path, ctx.config().nix_additional_profiles())?;
     let nix_version = NixVersion::new(ctx, &nix)?;
 
     // Nix since 2.21.0 uses `--all --impure` rather than `.*` to upgrade all packages.
@@ -687,6 +706,8 @@ pub fn run_nix(ctx: &ExecutionContext) -> Result<()> {
         vec![".*"]
     };
 
+    let has_legacy_profiles = profiles.iter().any(|(profile, _)| !is_modern_nix_profile(profile));
+
     // nix-channel might not be available and isn't always necessary to perform profile updates
     let nix_channel_result = if let Ok(nix_channel) = require("nix-channel") {
         print_separator("Nix Channels");
@@ -695,47 +716,64 @@ pub fn run_nix(ctx: &ExecutionContext) -> Result<()> {
         Ok(())
     };
 
-    if Path::new(&manifest_json_path).exists() {
+    if has_legacy_profiles {
+        // A successful nix-channel run is expected to perform nix-env upgrades.
+        nix_channel_result?;
+    } else {
         // nix-channel doesn't have to succeed when upgrading nix profiles, just warn about it
         if let Err(e) = nix_channel_result {
             warn!("`nix-channel --update` failed: {e}");
         }
-        print_separator("Nix Profiles");
-        let mut command = match &get_symlink_sudo_user(profile_path) {
-            None => ctx.execute(nix),
-            Some(user) => {
-                let sudo = ctx.require_sudo()?;
-                sudo.execute_opts(ctx, &nix, SudoExecuteOpts::new().set_home().user(user).login_shell())?
-            }
-        };
-        command
-            .args(nix_args())
-            .arg("profile")
-            .arg("upgrade")
-            .args(&packages)
-            .arg("--verbose")
-            .status_checked()
-    } else {
-        // a successful nix-channel run is expected to perform nix-env upgrades
-        nix_channel_result?;
-        let nix_env = require("nix-env")?;
-        print_separator("Nix");
-
-        match &get_symlink_sudo_user(profile_path) {
-            None => ctx.execute(nix_env),
-            Some(user) => {
-                let sudo = ctx.require_sudo()?;
-                sudo.execute_opts(
-                    ctx,
-                    &nix_env,
-                    SudoExecuteOpts::new().set_home().user(user).login_shell(),
-                )?
-            }
-        }
-        .arg("--upgrade")
-        .args_if_some(ctx.config().nix_env_arguments(), |args| args.split_whitespace())
-        .status_checked()
     }
+
+    let mut printed_modern_separator = false;
+    let mut printed_legacy_separator = false;
+    for (profile, is_additional) in profiles {
+        let is_modern = is_modern_nix_profile(&profile);
+        if is_modern {
+            if !printed_modern_separator {
+                print_separator("Nix Profiles");
+                printed_modern_separator = true;
+            }
+            let mut command = match get_symlink_sudo_user(&profile) {
+                None => ctx.execute(&nix),
+                Some(user) => {
+                    let sudo = ctx.require_sudo()?;
+                    sudo.execute_opts(ctx, &nix, SudoExecuteOpts::new().set_home().user(&user).login_shell())?
+                }
+            };
+            command.args(nix_args()).arg("profile").arg("upgrade");
+            if is_additional {
+                command.arg("--profile").arg(&profile);
+            }
+            command.args(&packages).arg("--verbose").status_checked()?;
+        } else {
+            if !printed_legacy_separator {
+                print_separator("Nix");
+                printed_legacy_separator = true;
+            }
+            let nix_env = require("nix-env")?;
+            let mut command = match get_symlink_sudo_user(&profile) {
+                None => ctx.execute(&nix_env),
+                Some(user) => {
+                    let sudo = ctx.require_sudo()?;
+                    sudo.execute_opts(
+                        ctx,
+                        &nix_env,
+                        SudoExecuteOpts::new().set_home().user(&user).login_shell(),
+                    )?
+                }
+            };
+            if is_additional {
+                command.arg("--profile").arg(&profile);
+            }
+            command
+                .arg("--upgrade")
+                .args_if_some(ctx.config().nix_env_arguments(), |args| args.split_whitespace())
+                .status_checked()?;
+        }
+    }
+    Ok(())
 }
 
 pub fn run_nix_self_upgrade(ctx: &ExecutionContext) -> Result<()> {
@@ -1200,6 +1238,62 @@ pub fn run_install_release(ctx: &ExecutionContext) -> Result<()> {
 mod tests {
     use super::*;
     use std::process::{Command, Stdio};
+
+    #[test]
+    fn nix_profiles_add_configured_profiles_once() {
+        let temp = tempfile::tempdir().unwrap();
+        let current = temp.path().join("current");
+        let additional = temp.path().join("additional");
+        fs::create_dir(&current).unwrap();
+        fs::create_dir(&additional).unwrap();
+
+        let additional_profiles = [
+            current.to_string_lossy().into_owned(),
+            additional.to_string_lossy().into_owned(),
+            additional.to_string_lossy().into_owned(),
+        ];
+        let profiles = nix_profiles(current.clone(), &additional_profiles).unwrap();
+
+        assert_eq!(profiles, [(current, false), (additional, true)]);
+    }
+
+    #[test]
+    fn nix_profiles_reject_missing_configured_profiles() {
+        let temp = tempfile::tempdir().unwrap();
+        let missing = temp.path().join("missing");
+
+        let error = nix_profiles(temp.path().join("current"), &[missing.to_string_lossy().into_owned()]).unwrap_err();
+
+        assert!(error.to_string().contains("Configured Nix profile does not exist"));
+    }
+
+    #[test]
+    fn nix_profiles_preserve_distinct_symlinks_to_same_target() {
+        let temp = tempfile::tempdir().unwrap();
+        let target = temp.path().join("target");
+        let current = temp.path().join("current");
+        let additional = temp.path().join("additional");
+        fs::create_dir(&target).unwrap();
+        std::os::unix::fs::symlink(&target, &current).unwrap();
+        std::os::unix::fs::symlink(&target, &additional).unwrap();
+
+        let profiles = nix_profiles(current.clone(), &[additional.to_string_lossy().into_owned()]).unwrap();
+
+        assert_eq!(profiles, [(current, false), (additional, true)]);
+    }
+
+    #[test]
+    fn nix_profile_format_is_selected_from_manifest() {
+        let temp = tempfile::tempdir().unwrap();
+        let modern = temp.path().join("modern");
+        let legacy = temp.path().join("legacy");
+        fs::create_dir(&modern).unwrap();
+        fs::create_dir(&legacy).unwrap();
+        fs::write(modern.join("manifest.json"), "{}").unwrap();
+
+        assert!(is_modern_nix_profile(&modern));
+        assert!(!is_modern_nix_profile(&legacy));
+    }
 
     #[test]
     #[expect(clippy::disallowed_methods, reason = "runs a real bash outside any ExecutionContext")]
