@@ -52,7 +52,10 @@ enum AntidoteUpdate {
 
 pub fn run_antidote(ctx: &ExecutionContext) -> Result<()> {
     let zsh = require("zsh")?;
-    let update = if antidote_available_in_shell(ctx, &zsh) {
+    let update = if zshrc_exec_present(ctx, &zsh) {
+        // if a shell replacement is active, it breaks the update process.
+        panic!("works!")
+    } else if antidote_available_in_shell(ctx, &zsh) {
         AntidoteUpdate::Shell
     } else {
         let mut antidote = zdotdir().join(".antidote").require()?;
@@ -74,6 +77,14 @@ pub fn run_antidote(ctx: &ExecutionContext) -> Result<()> {
             .arg(&antidote)
             .status_checked(),
     }
+}
+
+fn zshrc_exec_present(ctx: &ExecutionContext, zsh: &Path) -> bool {
+    ctx.execute(zsh)
+        .always()
+        .args(["--no-rcs", "-i", "-c", "grep -Fxq \"exec\" \"$HOME/.zshrc\" || true"])
+        .status_checked()
+        .is_ok()
 }
 
 fn antidote_available_in_shell(ctx: &ExecutionContext, zsh: &Path) -> bool {
