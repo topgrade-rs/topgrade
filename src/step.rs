@@ -139,6 +139,7 @@ pub enum Step {
     Opencode,
     Pacdef,
     Pacstall,
+    Pciids,
     Pearl,
     Pi,
     Pip3,
@@ -548,6 +549,11 @@ impl Step {
                 #[cfg(target_os = "linux")]
                 runner.execute(*self, "pacstall", || linux::run_pacstall(ctx))?
             }
+            Pciids =>
+            {
+                #[cfg(target_os = "linux")]
+                runner.execute(*self, "update-pciids", || linux::run_update_pciids(ctx))?
+            }
             Pearl =>
             {
                 #[cfg(unix)]
@@ -880,6 +886,7 @@ pub(crate) fn default_steps() -> Vec<Step> {
         Sera,
         Mandb,
         Pkgfile,
+        Pciids,
         Yadm,
         Nix,
         NixHelper,

@@ -21,7 +21,7 @@ use crate::steps::os::archlinux;
 use crate::steps::unix::{NhSwitchArgs, can_nh_switch, nh_switch};
 use crate::sudo::SudoExecuteOpts;
 use crate::terminal::{print_separator, print_warning, prompt_yesno};
-use crate::utils::{PathExt, require, require_flatpak, require_one, which};
+use crate::utils::{PathExt, require, require_flatpak, require_one, require_one_path, which};
 use crate::{HOME_DIR, output_changed_message};
 
 static OS_RELEASE_PATH: &str = "/etc/os-release";
@@ -702,6 +702,20 @@ pub fn run_pkgfile(ctx: &ExecutionContext) -> Result<()> {
 
     let sudo = ctx.require_sudo()?;
     sudo.execute(ctx, pkgfile)?.arg("--update").status_checked()
+}
+
+/// Refreshes the PCI ID database (`pci.ids`) used by `lspci` to name devices.
+pub fn run_update_pciids(ctx: &ExecutionContext) -> Result<()> {
+    // On Debian/Ubuntu the tool lives in /usr/sbin, which is often not in a normal user's PATH.
+    let update_pciids = match which("update-pciids")? {
+        Some(path) => path,
+        None => require_one_path(["/usr/sbin/update-pciids", "/sbin/update-pciids"])?,
+    };
+
+    print_separator("update-pciids");
+
+    let sudo = ctx.require_sudo()?;
+    sudo.execute(ctx, &update_pciids)?.status_checked()
 }
 
 pub fn run_mandb(ctx: &ExecutionContext) -> Result<()> {
