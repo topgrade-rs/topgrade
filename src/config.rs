@@ -9,6 +9,7 @@ use std::{env, fmt, fs};
 
 use clap::{Parser, ValueEnum};
 use clap_complete::Shell;
+use clap_complete::engine::{ArgValueCompleter, CompletionCandidate};
 use color_eyre::eyre::Result;
 use color_eyre::eyre::{Context, OptionExt};
 use etcetera::base_strategy::BaseStrategy;
@@ -46,6 +47,31 @@ macro_rules! str_value {
 }
 
 pub type Commands = IndexMap<String, String>;
+
+/// Shell completer for `--custom-commands`: offers the names of the `[commands]`
+/// entries in the user's config file. Runs each time the user presses Tab.
+fn complete_custom_commands(current: &std::ffi::OsStr) -> Vec<CompletionCandidate> {
+    let typed = current.to_string_lossy();
+    // A completion must never write: if no config exists, offer nothing
+    // instead of letting `ConfigFile::read` create the default one.
+    // Known limitation: `--config <path>` on the same command line is not honored.
+    let Ok((main_config, extra_configs)) = ConfigFile::locate_in(&config_directory()) else {
+        return Vec::new();
+    };
+    if !main_config.exists() && extra_configs.is_empty() {
+        return Vec::new();
+    }
+    let Ok(config_file) = ConfigFile::read(None) else {
+        return Vec::new();
+    };
+    config_file
+        .commands
+        .unwrap_or_default()
+        .into_keys()
+        .filter(|name| name.starts_with(typed.as_ref()))
+        .map(CompletionCandidate::new)
+        .collect()
+}
 
 #[derive(Deserialize, Default, Debug, Merge)]
 #[serde(deny_unknown_fields)]
@@ -684,6 +710,32 @@ impl ConfigFile {
     }
 
     fn ensure_in(config_directory: &Path) -> Result<(PathBuf, Vec<PathBuf>)> {
+        let mut res = Self::locate_in(config_directory)?;
+
+        // If no config file exists, create a default one in the config directory
+        if !res.0.exists() && res.1.is_empty() {
+            res.0 = config_directory.join("topgrade.toml");
+            debug!("No configuration exists");
+            if let Some(parent) = res.0.parent() {
+                fs::create_dir_all(parent).wrap_err_with(|| format!("Unable to create {}", parent.display()))?;
+            }
+            write(&res.0, EXAMPLE_CONFIG).map_err(|e| {
+                debug!(
+                    "Unable to write the example configuration file to {}: {}. Using blank config.",
+                    &res.0.display(),
+                    e
+                );
+                e
+            })?;
+        }
+
+        Ok(res)
+    }
+
+    /// Finds the existing config files without creating anything.
+    /// 0 = main config file (empty `PathBuf` if none exists)
+    /// 1 = additional config files coming from topgrade.d
+    fn locate_in(config_directory: &Path) -> Result<(PathBuf, Vec<PathBuf>)> {
         let mut res = (PathBuf::new(), Vec::new());
 
         let possible_config_paths = [
@@ -701,23 +753,6 @@ impl ConfigFile {
         }
 
         res.1 = Self::find_topgrade_d_configs(config_directory)?;
-
-        // If no config file exists, create a default one in the config directory
-        if !res.0.exists() && res.1.is_empty() {
-            res.0.clone_from(&possible_config_paths[0]);
-            debug!("No configuration exists");
-            if let Some(parent) = res.0.parent() {
-                fs::create_dir_all(parent).wrap_err_with(|| format!("Unable to create {}", parent.display()))?;
-            }
-            write(&res.0, EXAMPLE_CONFIG).map_err(|e| {
-                debug!(
-                    "Unable to write the example configuration file to {}: {}. Using blank config.",
-                    &res.0.display(),
-                    e
-                );
-                e
-            })?;
-        }
 
         Ok(res)
     }
@@ -923,7 +958,7 @@ pub struct CommandLineArgs {
     only: Vec<Step>,
 
     /// Run only specific custom commands
-    #[arg(long = "custom-commands", value_name = "NAME", num_args = 1..)]
+    #[arg(long = "custom-commands", value_name = "NAME", num_args = 1.., add = ArgValueCompleter::new(complete_custom_commands))]
     custom_commands: Vec<String>,
 
     /// Set environment variables
