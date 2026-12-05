@@ -541,6 +541,12 @@ pub struct Uv {
 
 #[derive(Deserialize, Default, Debug, Merge)]
 #[serde(deny_unknown_fields)]
+pub struct ClaudeCode {
+    ignored_plugins: Option<Vec<String>>,
+}
+
+#[derive(Deserialize, Default, Debug, Merge)]
+#[serde(deny_unknown_fields)]
 /// Configuration file
 pub struct ConfigFile {
     #[merge(strategy = merge2::option::recursive)]
@@ -659,6 +665,9 @@ pub struct ConfigFile {
 
     #[merge(strategy = merge2::option::recursive)]
     uv: Option<Uv>,
+
+    #[merge(strategy = merge2::option::recursive)]
+    claude_code: Option<ClaudeCode>,
 }
 
 fn config_directory() -> PathBuf {
@@ -2327,6 +2336,15 @@ impl Config {
             .and_then(|uv| uv.cache_force)
             .unwrap_or(false)
     }
+
+    /// Claude Code plugins (`name@marketplace`) that the `claude_code_plugins` step should not update
+    pub fn claude_code_ignored_plugins(&self) -> &[String] {
+        self.config_file
+            .claude_code
+            .as_ref()
+            .and_then(|claude_code| claude_code.ignored_plugins.as_deref())
+            .unwrap_or_default()
+    }
 }
 
 #[cfg(test)]
@@ -2377,6 +2395,19 @@ mod test {
         }
 
         assert_eq!(config_from_toml("").skills_package_manager(), SkillsPackageManager::Npm);
+    }
+
+    #[test]
+    fn test_claude_code_ignored_plugins() {
+        let config = config_from_toml("[claude_code]\nignored_plugins = [\"claude-mem@thedotmack\"]\n");
+        assert_eq!(config.claude_code_ignored_plugins(), ["claude-mem@thedotmack"]);
+
+        assert!(config_from_toml("").claude_code_ignored_plugins().is_empty());
+        assert!(
+            config_from_toml("[claude_code]\n")
+                .claude_code_ignored_plugins()
+                .is_empty()
+        );
     }
 
     /// Test the default configuration in `config.example.toml` is valid.
