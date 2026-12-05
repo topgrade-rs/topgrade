@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [17.18.0](https://github.com/topgrade-rs/topgrade/compare/v17.17.0...v17.18.0) - 2026-12-05
+
+### Added
+- *(step)* add cpak ([#2567](https://github.com/topgrade-rs/topgrade/pull/2567))
+- support OSC 7501 Program Status Protocol ([#2509](https://github.com/topgrade-rs/topgrade/pull/2509))
+
+### Fixed
+- *(omarchy)* show pacnew summary on Omarchy ([#2586](https://github.com/topgrade-rs/topgrade/pull/2586))
+- *(self_update)* skip when installed with WinGet ([#2568](https://github.com/topgrade-rs/topgrade/pull/2568))
+- *(omarchy)* detect Omarchy on Arch Linux ARM ([#2557](https://github.com/topgrade-rs/topgrade/pull/2557))
+- *(cli)* show --gen-completion and --gen-manpage in help ([#2565](https://github.com/topgrade-rs/topgrade/pull/2565))
+- *(gearlever)* don't run Gear Lever in dry-run mode ([#2550](https://github.com/topgrade-rs/topgrade/pull/2550))
+- *(install-release)* remove newly redundant `upgrade --pkg` command ([#2551](https://github.com/topgrade-rs/topgrade/pull/2551))
+- *(platformio_core)* check PATH for pio executable before using full path ([#2541](https://github.com/topgrade-rs/topgrade/pull/2541))
+- *(toolbx)* skip openSUSE's toolbox ([#2528](https://github.com/topgrade-rs/topgrade/pull/2528))
+
 ## [17.17.0](https://github.com/topgrade-rs/topgrade/compare/v17.16.0...v17.17.0) - 2026-11-17
 
 ### Added
