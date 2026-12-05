@@ -10,7 +10,40 @@
         "* * * * 1",
     ],
     maxMajorIncrement: 0,
+    customDatasources: {
+        "ubuntu-oldest-lts": {
+            defaultRegistryUrlTemplate: "https://endoflife.date/api/ubuntu.json",
+            transformTemplates: [
+                // Oldest LTS with more than 6 months (15552000000 ms) until EOL, to switch well before GitHub's brownouts
+                "{'releases': [$[lts and $toMillis(eol) > $millis() + 15552000000]^(releaseDate)[0].{'version': cycle}]}",
+            ],
+        },
+    },
     customManagers: [
+        {
+            // Catches runners outside a literal `runs-on` (e.g. in a matrix), which Renovate doesn't extract
+            customType: "regex",
+            managerFilePatterns: [
+                "/^\\.github/workflows/[^/]+\\.ya?ml$/",
+            ],
+            matchStrings: [
+                "\\b(?<depName>ubuntu|macos|windows)-(?<currentValue>\\d[\\w.-]*)",
+            ],
+            datasourceTemplate: "github-runners",
+        },
+        {
+            // Oldest supported Ubuntu for release binaries, to keep their glibc requirement low
+            customType: "regex",
+            managerFilePatterns: [
+                "/^\\.github/workflows/[^/]*release_assets\\.ya?ml$/",
+            ],
+            matchStrings: [
+                "\\bubuntu-(?<currentValue>\\d+\\.\\d+)",
+            ],
+            depNameTemplate: "ubuntu",
+            datasourceTemplate: "custom.ubuntu-oldest-lts",
+            versioningTemplate: "ubuntu",
+        },
         {
             customType: "regex",
             managerFilePatterns: [
@@ -25,6 +58,34 @@
         },
     ],
     packageRules: [
+        {
+            // Already covered by the regex managers above
+            matchManagers: [
+                "github-actions",
+            ],
+            matchDepTypes: [
+                "github-runner",
+            ],
+            matchDepNames: [
+                "ubuntu",
+                "macos",
+                "windows",
+            ],
+            enabled: false,
+        },
+        {
+            // Release Ubuntu runners are handled by the ubuntu-oldest-lts manager above
+            matchDatasources: [
+                "github-runners",
+            ],
+            matchDepNames: [
+                "ubuntu",
+            ],
+            matchFileNames: [
+                ".github/workflows/*release_assets.yml",
+            ],
+            enabled: false,
+        },
         {
             matchManagers: [
                 "cargo",
