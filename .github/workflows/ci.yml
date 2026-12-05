@@ -124,7 +124,7 @@ jobs:
 
           - target_name: macOS-x86_64
             target: x86_64-apple-darwin
-            os: macos-15-intel
+            os: macos-26-intel
 
           # Ignores the cross-compiled targets for simplicity; they contain a minimal amount of code anyway.
     steps:
@@ -173,7 +173,7 @@ jobs:
 
           - target_name: macOS-x86_64
             target: x86_64-apple-darwin
-            os: macos-15-intel
+            os: macos-26-intel
 
           - target_name: FreeBSD
             target: x86_64-unknown-freebsd
