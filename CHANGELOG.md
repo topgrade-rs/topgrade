@@ -11,12 +11,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Breaking changes
 - bump MSRV to 1.95.0 ([#2594](https://github.com/topgrade-rs/topgrade/pull/2594))
+
+  Topgrade v18.0.0 bumps the MSRV (minimum supported Rust version) from 1.88.0 to 1.95.0. This is not a breaking changes for users.
+
+  If the bumped MSRV hinders you in using or packaging Topgrade, please let us know by opening an issue!
+
 - build binaries on Ubuntu 24.04 ([#2584](https://github.com/topgrade-rs/topgrade/pull/2584))
+
+  This release upgrades the Ubuntu version used to build the binaries from 22.04 to 24.04, as GitHub is retiring the ubuntu-22.04 runners.
+  This means the `x86_64-unknown-linux-gnu` and `amd64.deb` release assets now require **glibc 2.38 or newer**.
+  (They previously required glibc 2.34 or newer).
+
+  These distros can no longer run the GNU builds:
+  * Ubuntu 22.04 and derivatives such as Linux Mint 21.x
+  * Debian 12 (bookworm), including Raspberry Pi OS bookworm
+  * RHEL / AlmaLinux / Rocky Linux 9
+
+  What you can do if you are on one of these distributions:
+  * Upgrade your distribution
+  * Switch to the `-linux-musl` build (Topgrade's self-update will keep you on the musl build)
+  * Build Topgrade from source
+
 - *(config)* ignore config's `only` if `--only` is provided ([#2214](https://github.com/topgrade-rs/topgrade/pull/2214))
+
+  `--only` now always overrides the config file's `only`, instead of adding to it. If you relied on this behavior, you can
+  pass all steps that are in the config file's `only` directly to `--only` as well.
+
 - *(config)* remove deprecated no_retry option ([#1981](https://github.com/topgrade-rs/topgrade/pull/1981))
+
+  `no_retry = true`: use `ask_retry = false`
+  `--no-retry`: use `--no-ask-retry`
+
 - expand environment variables in config paths and git repos ([#1806](https://github.com/topgrade-rs/topgrade/pull/1806))
+
+  If your config paths or git repos contained dollar signs (`$`), replace them with escaped dollar signs (`$$`)
+
 - remove deprecated --skip-notify and skip_notify ([#1906](https://github.com/topgrade-rs/topgrade/pull/1906))
+
+  `skip_notify = true`: use `notify_end = "never"`
+  `--skip-notify`: use `--notify-end never`
+
 - remove --no-self-update in favor of --disable self_update ([#1875](https://github.com/topgrade-rs/topgrade/pull/1875))
+
+  `--no-self-update`: use `--disable self_update`
 
 ### Added
 - *(step)* add cpak ([#2567](https://github.com/topgrade-rs/topgrade/pull/2567))
