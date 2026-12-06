@@ -3524,7 +3524,6 @@ dependencies = [
  "regex-split",
  "reqwest",
  "rust-i18n",
- "rust-i18n-support",
  "rust-ini",
  "self_update",
  "semver",
