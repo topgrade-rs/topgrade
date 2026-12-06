@@ -44,7 +44,7 @@ wildmatch = "2.3.0"
 rust-i18n = "4.0.0"
 sys-locale = "0.3.1"
 sysinfo = { version = "0.40.0", default-features = false, features = ["system"] }
-jetbrains-toolbox-updater = "6.0.0"
+jetbrains-toolbox-updater = "7.0.0"
 indexmap = { version = "2.9.0", features = ["serde"] }
 serde_json = "1.0.145"
 itertools = "0.15.0"
