@@ -28,7 +28,7 @@ jobs:
         # Use the oldest Ubuntu image GitHub still supports to link with a low version of glibc
         #
         # https://github.com/topgrade-rs/topgrade/issues/1095
-        platform: [ubuntu-22.04, ubuntu-22.04-arm, macos-latest, macos-26-intel, windows-latest]
+        platform: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest, macos-26-intel, windows-latest]
     runs-on: ${{ matrix.platform }}
     env:
       tag: ${{ github.event.client_payload.tag }}
@@ -164,7 +164,7 @@ jobs:
     # cross links against the glibc in its own image (Ubuntu 24.04), but cargo-deb computes the .deb's
     # libc6 dependency from the libc6-<arch>-cross installed on the host (see the apt-get install calls below).
     # Keep this at least as new as the cross image, or the .deb declares a lower glibc than the binary needs.
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     env:
       matrix_target: ${{ matrix.target }}
       tag: ${{ github.event.client_payload.tag }}
