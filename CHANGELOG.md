@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Breaking changes
 - bump MSRV to 1.95.0 ([#2594](https://github.com/topgrade-rs/topgrade/pull/2594))
 
-  Topgrade v18.0.0 bumps the MSRV (minimum supported Rust version) from 1.88.0 to 1.95.0. This is not a breaking changes for users.
+  Topgrade v18.0.0 bumps the MSRV (minimum supported Rust version) from 1.88.0 to 1.95.0. This is not a breaking change for users.
 
   If the bumped MSRV hinders you in using or packaging Topgrade, please let us know by opening an issue!
 
