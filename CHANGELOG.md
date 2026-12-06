@@ -24,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
   These distros can no longer run the GNU builds:
   * Ubuntu 22.04 and derivatives such as Linux Mint 21.x
-  * Debian 12 (bookworm), including Raspberry Pi OS bookworm
+  * Debian 12 (bookworm)
   * RHEL / AlmaLinux / Rocky Linux 9
 
   What you can do if you are on one of these distributions:
