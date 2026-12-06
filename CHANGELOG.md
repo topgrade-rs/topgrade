@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [18.0.0](https://github.com/topgrade-rs/topgrade/compare/v17.17.0...v18.0.0) - 2026-12-06
+
+### Breaking changes
+- bump MSRV to 1.95.0 ([#2594](https://github.com/topgrade-rs/topgrade/pull/2594))
+- build binaries on Ubuntu 24.04 ([#2584](https://github.com/topgrade-rs/topgrade/pull/2584))
+- *(config)* ignore config's `only` if `--only` is provided ([#2214](https://github.com/topgrade-rs/topgrade/pull/2214))
+- *(config)* remove deprecated no_retry option ([#1981](https://github.com/topgrade-rs/topgrade/pull/1981))
+- expand environment variables in config paths and git repos ([#1806](https://github.com/topgrade-rs/topgrade/pull/1806))
+- remove deprecated --skip-notify and skip_notify ([#1906](https://github.com/topgrade-rs/topgrade/pull/1906))
+- remove --no-self-update in favor of --disable self_update ([#1875](https://github.com/topgrade-rs/topgrade/pull/1875))
+
+### Added
+- *(step)* add cpak ([#2567](https://github.com/topgrade-rs/topgrade/pull/2567))
+- support OSC 7501 Program Status Protocol ([#2509](https://github.com/topgrade-rs/topgrade/pull/2509))
+
+### Fixed
+- *(omarchy)* show pacnew summary on Omarchy ([#2586](https://github.com/topgrade-rs/topgrade/pull/2586))
+- *(self_update)* skip when installed with WinGet ([#2568](https://github.com/topgrade-rs/topgrade/pull/2568))
+- *(omarchy)* detect Omarchy on Arch Linux ARM ([#2557](https://github.com/topgrade-rs/topgrade/pull/2557))
+- *(cli)* show --gen-completion and --gen-manpage in help ([#2565](https://github.com/topgrade-rs/topgrade/pull/2565))
+- *(gearlever)* don't run Gear Lever in dry-run mode ([#2550](https://github.com/topgrade-rs/topgrade/pull/2550))
+- *(install-release)* remove newly redundant `upgrade --pkg` command ([#2551](https://github.com/topgrade-rs/topgrade/pull/2551))
+- *(platformio_core)* check PATH for pio executable before using full path ([#2541](https://github.com/topgrade-rs/topgrade/pull/2541))
+- *(toolbx)* skip openSUSE's toolbox ([#2528](https://github.com/topgrade-rs/topgrade/pull/2528))
+
 ## [17.17.0](https://github.com/topgrade-rs/topgrade/compare/v17.16.0...v17.17.0) - 2026-11-17
 
 ### Added
