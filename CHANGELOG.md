@@ -40,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - *(config)* remove deprecated no_retry option ([#1981](https://github.com/topgrade-rs/topgrade/pull/1981))
 
   `no_retry = true`: use `ask_retry = false`
+
   `--no-retry`: use `--no-ask-retry`
 
 - expand environment variables in config paths and git repos ([#1806](https://github.com/topgrade-rs/topgrade/pull/1806))
@@ -49,6 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - remove deprecated --skip-notify and skip_notify ([#1906](https://github.com/topgrade-rs/topgrade/pull/1906))
 
   `skip_notify = true`: use `notify_end = "never"`
+
   `--skip-notify`: use `--notify-end never`
 
 - remove --no-self-update in favor of --disable self_update ([#1875](https://github.com/topgrade-rs/topgrade/pull/1875))
