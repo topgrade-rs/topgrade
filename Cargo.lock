@@ -1673,15 +1673,14 @@ checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 
 [[package]]
 name = "jetbrains-toolbox-updater"
-version = "6.0.1"
+version = "7.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4dca9e96ad84de2c37208b0d4a6f01b19580a7d11e8fc2c2c6c4c6983a718261"
+checksum = "830f4b046e80f2bbeceb7b09b67c527954e5e74273523fdaddb6005fa716294d"
 dependencies = [
- "dirs",
  "freedesktop-desktop-entry",
  "log",
  "serde_json",
- "sysinfo 0.38.4",
+ "sysinfo",
 ]
 
 [[package]]
@@ -3166,20 +3165,6 @@ dependencies = [
 
 [[package]]
 name = "sysinfo"
-version = "0.38.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "92ab6a2f8bfe508deb3c6406578252e491d299cbbf3bc0529ecc3313aee4a52f"
-dependencies = [
- "libc",
- "memchr",
- "ntapi",
- "objc2-core-foundation",
- "objc2-io-kit",
- "windows 0.62.2",
-]
-
-[[package]]
-name = "sysinfo"
 version = "0.40.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0ebe31c61260d7bc4bfc204a2d096c428a4c9ef59ca48bfa693d17fec4f129ad"
@@ -3533,7 +3518,7 @@ dependencies = [
  "shellexpand",
  "strum",
  "sys-locale",
- "sysinfo 0.40.5",
+ "sysinfo",
  "system_shutdown",
  "tempfile",
  "thiserror 2.0.21",
