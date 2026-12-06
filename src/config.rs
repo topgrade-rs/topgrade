@@ -287,6 +287,13 @@ pub enum NixHandler {
 
 #[derive(Deserialize, Default, Debug, Merge)]
 #[serde(deny_unknown_fields)]
+pub struct NixConfig {
+    #[merge(strategy = crate::utils::merge_strategies::vec_prepend_opt)]
+    additional_profiles: Option<Vec<String>>,
+}
+
+#[derive(Deserialize, Default, Debug, Merge)]
+#[serde(deny_unknown_fields)]
 pub struct Linux {
     #[merge(strategy = crate::utils::merge_strategies::string_append_opt)]
     yay_arguments: Option<String>,
@@ -564,6 +571,9 @@ pub struct ConfigFile {
 
     #[merge(strategy = merge2::option::recursive)]
     linux: Option<Linux>,
+
+    #[merge(strategy = merge2::option::recursive)]
+    nix: Option<NixConfig>,
 
     #[merge(strategy = merge2::option::recursive)]
     mandb: Option<Mandb>,
@@ -1663,6 +1673,14 @@ impl Config {
             .unwrap_or_default()
     }
 
+    pub fn nix_additional_profiles(&self) -> &[String] {
+        self.config_file
+            .nix
+            .as_ref()
+            .and_then(|nix| nix.additional_profiles.as_deref())
+            .unwrap_or(&[])
+    }
+
     /// Extra nix arguments
     pub fn nix_arguments(&self) -> Option<&str> {
         self.config_file
@@ -2311,6 +2329,22 @@ mod test {
         }
 
         assert_eq!(config_from_toml("").skills_package_manager(), SkillsPackageManager::Npm);
+    }
+
+    #[test]
+    fn test_nix_additional_profiles() {
+        assert!(config_from_toml("").nix_additional_profiles().is_empty());
+
+        let config = config_from_toml(
+            r#"
+[nix]
+additional_profiles = ["/nix/var/nix/profiles/per-user/root/profile"]
+"#,
+        );
+        assert_eq!(
+            config.nix_additional_profiles(),
+            ["/nix/var/nix/profiles/per-user/root/profile"]
+        );
     }
 
     /// Test the default configuration in `config.example.toml` is valid.
