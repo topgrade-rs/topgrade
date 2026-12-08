@@ -124,6 +124,8 @@ fn run() -> Result<()> {
     install_color_eyre()?;
     ctrlc::set_handler();
 
+    clap_complete::env::CompleteEnv::with_factory(CommandLineArgs::command).complete();
+
     let opt = CommandLineArgs::parse();
     // Set up the logger with the filter directives from:
     //     1. CLI option `--log-filter`
