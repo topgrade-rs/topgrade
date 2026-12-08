@@ -48,6 +48,7 @@ pub fn self_update(ctx: &ExecutionContext) -> Result<()> {
             .show_download_progress(true)
             .current_version(current_version)
             .no_confirm(assume_yes)
+            .auth_token_from_env()
             .build()?
             .update_extended()?;
 

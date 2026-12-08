@@ -63,6 +63,28 @@ To remedy this, **Topgrade** detects which tools you use and runs the appropriat
 
 Just run `topgrade`.
 
+### GitHub authentication for self-update
+
+Self-updating builds can authenticate release checks to increase the GitHub API rate limit.
+Topgrade uses the first non-blank value of `GH_TOKEN`, then `GITHUB_TOKEN`.
+If both are unset or blank, the check runs anonymously. If GitHub rejects the token, check
+whether it has expired or been revoked. The check reports the error without retrying anonymously.
+
+For public release checks, prefer a fine-grained personal access token with no additional repository permissions.
+Set it in the environment and keep it out of command-line arguments and `topgrade.toml`.
+
+```sh
+export GITHUB_TOKEN="<your-token>"
+topgrade
+```
+
+You can also use your GitHub CLI credential. If `GH_TOKEN` is already set, it takes precedence.
+
+```sh
+export GITHUB_TOKEN="$(gh auth token)"
+topgrade
+```
+
 ## Configuration
 
 See [`config.example.toml`](https://github.com/topgrade-rs/topgrade/blob/main/config.example.toml) for an example configuration file.
