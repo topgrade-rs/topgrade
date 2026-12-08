@@ -534,3 +534,9 @@
 # Pass --force to `uv cache prune`, useful if you have long-running `uv` processes
 # (default: false)
 # cache_force = true
+
+[claude_code]
+# Plugins that the `claude_code_plugins` step does not update, by their full
+# `name@marketplace` id, as shown by `claude plugin list`.
+# (default: [])
+# ignored_plugins = ["claude-mem@thedotmack"]
