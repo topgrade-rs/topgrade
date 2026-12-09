@@ -531,20 +531,25 @@ pub fn run_opam_update(ctx: &ExecutionContext) -> Result<()> {
     Ok(())
 }
 
-/// Whether the `vcpkg` checkout is a system install that needs sudo.
-///
-/// A distro `vcpkg` package ships a shim outside `/home` that forwards to the checkout named by
-/// `VCPKG_ROOT`, so the decision is made on the resolved checkout directory rather than on the
-/// binary: a checkout under the home directory needs no sudo, a root-owned one (`/opt/vcpkg`)
-/// still does.
+/// The checkout `vcpkg upgrade` works on, looked up in vcpkg's own order: a `.vcpkg-root` above
+/// the working directory, then one above the resolved executable, then `VCPKG_ROOT`.
 #[cfg(unix)]
-fn is_vcpkg_root_install(vcpkg: &Path, vcpkg_root: Option<&OsStr>) -> bool {
-    let dir = vcpkg_root
-        .filter(|root| !root.is_empty())
-        .map(Path::new)
-        .or_else(|| vcpkg.parent())
-        .unwrap_or(vcpkg);
-    !dir.starts_with("/home") && !dir.starts_with(HOME_DIR.as_path())
+fn vcpkg_root(cwd: Option<&Path>, vcpkg: &Path, vcpkg_root_env: Option<&OsStr>) -> Option<PathBuf> {
+    let marked_ancestor = |start: &Path| {
+        start
+            .ancestors()
+            .find(|dir| dir.join(".vcpkg-root").is_file())
+            .map(Path::to_path_buf)
+    };
+    cwd.and_then(marked_ancestor)
+        .or_else(|| fs::canonicalize(vcpkg).ok().and_then(|exe| marked_ancestor(&exe)))
+        .or_else(|| vcpkg_root_env.filter(|root| !root.is_empty()).map(PathBuf::from))
+}
+
+/// Whether a `vcpkg` checkout is a system install that needs sudo: a checkout under the home
+/// directory does not, a root-owned one (`/opt/vcpkg`) does.
+fn is_root_owned_checkout(root: &Path) -> bool {
+    !root.starts_with("/home") && !root.starts_with(HOME_DIR.as_path())
 }
 
 pub fn run_vcpkg_update(ctx: &ExecutionContext) -> Result<()> {
@@ -552,10 +557,15 @@ pub fn run_vcpkg_update(ctx: &ExecutionContext) -> Result<()> {
     print_separator("vcpkg");
 
     #[cfg(unix)]
-    let is_root_install = is_vcpkg_root_install(&vcpkg, env::var_os("VCPKG_ROOT").as_deref());
-
+    let root = vcpkg_root(
+        env::current_dir().ok().as_deref(),
+        &vcpkg,
+        env::var_os("VCPKG_ROOT").as_deref(),
+    );
     #[cfg(not(unix))]
-    let is_root_install = false;
+    let root: Option<PathBuf> = None;
+
+    let is_root_install = root.as_deref().is_some_and(is_root_owned_checkout);
 
     let mut command = if is_root_install {
         let sudo = ctx.require_sudo()?;
@@ -563,6 +573,12 @@ pub fn run_vcpkg_update(ctx: &ExecutionContext) -> Result<()> {
     } else {
         ctx.execute(&vcpkg)
     };
+
+    // sudo resets the environment by default, so the elevated run gets the checkout this one
+    // looked at rather than whatever `VCPKG_ROOT` the caller had.
+    if is_root_install && let Some(root) = &root {
+        command.arg("--vcpkg-root").arg(root);
+    }
 
     command.args(["upgrade", "--no-dry-run"]).status_checked()
 }
@@ -3310,33 +3326,52 @@ pub fn run_tailscale(ctx: &ExecutionContext) -> Result<()> {
 }
 
 #[cfg(all(test, unix))]
-mod tests {
-    use super::is_vcpkg_root_install;
+mod vcpkg_tests {
+    use super::{is_root_owned_checkout, vcpkg_root};
     use crate::HOME_DIR;
     use std::ffi::OsStr;
+    use std::fs;
+    use std::os::unix::fs::symlink;
     use std::path::Path;
 
     #[test]
+    fn vcpkg_root_follows_vcpkgs_own_lookup_order() {
+        let tmp = tempfile::tempdir().unwrap();
+        let tmp = fs::canonicalize(tmp.path()).unwrap();
+        let checkout = tmp.join("checkout");
+        fs::create_dir(&checkout).unwrap();
+        fs::write(checkout.join(".vcpkg-root"), "").unwrap();
+        fs::write(checkout.join("vcpkg"), "").unwrap();
+        let elsewhere = OsStr::new("/elsewhere/vcpkg");
+
+        // A `.vcpkg-root` above the executable wins over a mismatched `VCPKG_ROOT`.
+        assert_eq!(
+            vcpkg_root(Some(&tmp), &checkout.join("vcpkg"), Some(elsewhere)),
+            Some(checkout.clone())
+        );
+        // `VCPKG_ROOT` is the last resort, which is how a distro build is found.
+        assert_eq!(
+            vcpkg_root(Some(&tmp), Path::new("/usr/bin/vcpkg"), Some(elsewhere)),
+            Some(Path::new("/elsewhere/vcpkg").to_path_buf())
+        );
+        assert_eq!(vcpkg_root(Some(&tmp), Path::new("/usr/bin/vcpkg"), None), None);
+        // The executable is resolved before its ancestors are walked, so a symlinked one still
+        // finds the checkout it points into.
+        let link = tmp.join("vcpkg-link");
+        symlink(checkout.join("vcpkg"), &link).unwrap();
+        assert_eq!(vcpkg_root(Some(&tmp), &link, None), Some(checkout.clone()));
+        // An empty `VCPKG_ROOT` is not a checkout.
+        assert_eq!(
+            vcpkg_root(Some(&tmp), Path::new("/usr/bin/vcpkg"), Some(OsStr::new(""))),
+            None
+        );
+    }
+
+    #[test]
     fn sudo_is_only_used_for_a_system_vcpkg_checkout() {
-        let shim = Path::new("/usr/bin/vcpkg");
-        assert!(is_vcpkg_root_install(shim, None));
-        assert!(is_vcpkg_root_install(shim, Some(OsStr::new(""))));
-        // A distro shim forwarding to a user checkout needs no sudo.
-        assert!(!is_vcpkg_root_install(
-            shim,
-            Some(OsStr::new("/home/me/.local/share/vcpkg"))
-        ));
-        assert!(!is_vcpkg_root_install(shim, Some(HOME_DIR.join("vcpkg").as_os_str())));
-        // A root-owned checkout keeps sudo, with or without VCPKG_ROOT.
-        assert!(is_vcpkg_root_install(
-            Path::new("/opt/vcpkg/vcpkg"),
-            Some(OsStr::new("/opt/vcpkg"))
-        ));
-        assert!(is_vcpkg_root_install(
-            Path::new("/usr/local/vcpkg/vcpkg"),
-            Some(OsStr::new("/usr/local/vcpkg"))
-        ));
-        assert!(!is_vcpkg_root_install(Path::new("/home/me/bin/vcpkg"), None));
-        assert!(!is_vcpkg_root_install(HOME_DIR.join("vcpkg/vcpkg").as_path(), None));
+        assert!(is_root_owned_checkout(Path::new("/opt/vcpkg")));
+        assert!(is_root_owned_checkout(Path::new("/usr/local/vcpkg")));
+        assert!(!is_root_owned_checkout(Path::new("/home/me/vcpkg")));
+        assert!(!is_root_owned_checkout(&HOME_DIR.join("vcpkg")));
     }
 }
