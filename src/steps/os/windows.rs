@@ -1,10 +1,15 @@
-use std::path::Path;
-use std::{ffi::OsStr, process::Command};
+use std::os::windows::fs::FileTypeExt;
+use std::path::{Path, PathBuf};
+use std::time::{Duration, SystemTime};
+use std::{env, ffi::OsStr, fs, process::Command};
 
 use color_eyre::eyre::Result;
 use etcetera::base_strategy::BaseStrategy;
 use rust_i18n::t;
+use semver::Version;
+use sysinfo::{ProcessRefreshKind, RefreshKind, System, UpdateKind};
 use tracing::debug;
+use walkdir::WalkDir;
 
 use crate::command::CommandExt;
 use crate::config::UpdatesAutoReboot;
@@ -25,7 +30,25 @@ pub fn run_chocolatey(ctx: &ExecutionContext) -> Result<()> {
     sudo.execute(ctx, &choco)?
         .args(["upgrade", "all"])
         .arg_if(yes, "--yes")
-        .status_checked()
+        .status_checked()?;
+
+    // `choco cache` was introduced in Chocolatey CLI 2.1.0
+    if ctx.config().cleanup() && chocolatey_supports_cache_command(ctx, &choco)? {
+        sudo.execute(ctx, &choco)?.args(["cache", "remove"]).status_checked()?;
+    }
+
+    Ok(())
+}
+
+/// Whether the installed Chocolatey CLI has the `cache` command.
+fn chocolatey_supports_cache_command(ctx: &ExecutionContext, choco: &Path) -> Result<bool> {
+    let output = ctx.execute(choco).always().arg("--version").output_checked_utf8()?;
+
+    Ok(output
+        .stdout
+        .trim()
+        .parse::<Version>()
+        .is_ok_and(|version| version >= Version::new(2, 1, 0)))
 }
 
 pub fn run_winget(ctx: &ExecutionContext) -> Result<()> {
@@ -47,9 +70,152 @@ pub fn run_winget(ctx: &ExecutionContext) -> Result<()> {
         args.push("--silent");
     }
 
-    command.args(args).status_checked()?;
+    let result = command.args(args).status_checked();
 
-    Ok(())
+    if ctx.config().cleanup() {
+        // WinGet reuses the downloads of a failed upgrade for the next attempt, so only what has
+        // been lying around for a while is purged in that case.
+        let keep_recent = if result.is_ok() {
+            Duration::ZERO
+        } else {
+            FAILED_UPGRADE_GRACE_PERIOD
+        };
+        purge_winget_cache(ctx, keep_recent);
+    }
+
+    result
+}
+
+/// How long the downloads of an upgrade that failed are kept, as WinGet reuses them for the next
+/// attempt instead of downloading them again.
+const FAILED_UPGRADE_GRACE_PERIOD: Duration = Duration::from_secs(7 * 24 * 60 * 60);
+
+/// WinGet downloads every installer into `WinGet` under the temp directory and leaves it
+/// there, even after a successful upgrade.
+///
+/// Entries that had a file modified within the last `keep_recent` are kept.
+///
+/// Purging it is a best effort that must not fail an upgrade that succeeded.
+fn purge_winget_cache(ctx: &ExecutionContext, keep_recent: Duration) {
+    // Removing the downloads of a WinGet that is installing something else would break that installation
+    if is_winget_running() {
+        print_warning(t!("WinGet is running, skipping the purge of its download cache"));
+        return;
+    }
+
+    let cache = env::temp_dir().join("WinGet");
+    if !cache.is_dir() {
+        return;
+    }
+
+    if ctx.run_type().dry() {
+        println!(
+            "{}",
+            t!(
+                "Would purge the WinGet download cache at {path}",
+                path = cache.display()
+            )
+        );
+        return;
+    }
+
+    let (removed, failures) = remove_dir_contents(&cache, SystemTime::now().checked_sub(keep_recent));
+    if removed > 0 {
+        let message = if keep_recent.is_zero() {
+            t!("Purged the WinGet download cache at {path}", path = cache.display())
+        } else {
+            t!(
+                "Purged the WinGet download cache at {path}, keeping its recent downloads for the retry",
+                path = cache.display()
+            )
+        };
+        println!("{message}");
+    }
+    for path in failures {
+        print_warning(t!("Could not remove {path}", path = path.display()));
+    }
+}
+
+/// Whether WinGet is running, which is also assumed when its processes can't be listed.
+fn is_winget_running() -> bool {
+    let running = System::new_with_specifics(
+        RefreshKind::nothing().with_processes(ProcessRefreshKind::nothing().with_exe(UpdateKind::Always)),
+    )
+    .map(|system| {
+        system
+            .processes()
+            .values()
+            .any(|process| is_winget_process(process.name(), process.exe()))
+    });
+    debug!("WinGet running: {running:?}");
+
+    running.unwrap_or(true)
+}
+
+fn is_winget_process(process_name: &OsStr, executable: Option<&Path>) -> bool {
+    let is_winget = |name: &OsStr| {
+        let name = name.to_string_lossy();
+        let name = name.strip_suffix(".exe").unwrap_or(&name);
+        name.eq_ignore_ascii_case("winget")
+    };
+
+    is_winget(process_name) || executable.is_some_and(|path| path.file_name().is_some_and(is_winget))
+}
+
+/// Removes everything inside `dir`, but not `dir` itself, except for the entries that
+/// had a file modified after `keep_modified_after`.
+///
+/// Returns how many entries were removed and the paths that couldn't be removed, `dir` itself
+/// when its entries couldn't be listed.
+fn remove_dir_contents(dir: &Path, keep_modified_after: Option<SystemTime>) -> (usize, Vec<PathBuf>) {
+    let mut removed = 0;
+    let mut failures = Vec::new();
+
+    let entries = match fs::read_dir(dir) {
+        Ok(entries) => entries,
+        Err(error) => {
+            debug!("Could not list {:?}: {}", dir, error);
+            return (0, vec![dir.to_path_buf()]);
+        }
+    };
+
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if keep_modified_after
+            .is_some_and(|cutoff| last_file_modification(&path).is_some_and(|modified| modified > cutoff))
+        {
+            continue;
+        }
+
+        // The file type of a link isn't the type of its target, so links are removed as links
+        // instead of their targets being followed.
+        let result = match entry.file_type() {
+            Ok(file_type) if file_type.is_symlink_dir() => fs::remove_dir(&path),
+            Ok(file_type) if file_type.is_dir() => fs::remove_dir_all(&path),
+            _ => fs::remove_file(&path),
+        };
+
+        match result {
+            Ok(()) => removed += 1,
+            Err(error) => {
+                debug!("Could not remove {:?}: {}", path, error);
+                failures.push(path);
+            }
+        }
+    }
+
+    (removed, failures)
+}
+
+/// When a file inside `path` was last modified. The modification times of directories and
+/// links aren't taken into account.
+fn last_file_modification(path: &Path) -> Option<SystemTime> {
+    WalkDir::new(path)
+        .into_iter()
+        .filter_map(Result::ok)
+        .filter(|entry| entry.file_type().is_file())
+        .filter_map(|entry| entry.metadata().ok()?.modified().ok())
+        .max()
 }
 
 pub fn run_scoop(ctx: &ExecutionContext) -> Result<()> {
@@ -292,7 +458,15 @@ pub fn insert_startup_scripts(ctx: &ExecutionContext, git_repos: &mut RepoStep) 
 
 #[cfg(test)]
 mod tests {
-    use super::wsl_topgrade_script;
+    use std::ffi::OsStr;
+    use std::fs::{self, OpenOptions};
+    use std::os::windows::fs::OpenOptionsExt;
+    use std::path::Path;
+    use std::time::{Duration, SystemTime};
+
+    use tempfile::tempdir;
+
+    use super::{is_winget_process, remove_dir_contents, wsl_topgrade_script};
 
     #[test]
     fn wsl_topgrade_script_quotes_dynamic_values_and_forwards_flags() {
@@ -300,5 +474,84 @@ mod tests {
             wsl_topgrade_script("Distro's name", "/home/user/top grade", true, true),
             "TOPGRADE_PREFIX='Distro'\\''s name' exec '/home/user/top grade' -v -y"
         );
+    }
+
+    #[test]
+    fn remove_dir_contents_keeps_the_directory_itself() {
+        let dir = tempdir().expect("Failed to create temp dir");
+        fs::create_dir_all(dir.path().join("nested/deeper")).unwrap();
+        fs::write(dir.path().join("file"), b"").unwrap();
+        fs::write(dir.path().join("nested/deeper/file"), b"").unwrap();
+
+        assert_eq!(remove_dir_contents(dir.path(), None), (2, Vec::new()));
+
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn remove_dir_contents_reports_what_it_could_not_remove() {
+        let dir = tempdir().expect("Failed to create temp dir");
+        let locked = dir.path().join("locked");
+        fs::write(&locked, b"").unwrap();
+        fs::write(dir.path().join("removable"), b"").unwrap();
+        // Deny sharing with the delete attempt, as if another program had the file open
+        let _lock = OpenOptions::new().write(true).share_mode(0).open(&locked).unwrap();
+
+        assert_eq!(remove_dir_contents(dir.path(), None), (1, vec![locked.clone()]));
+
+        assert!(locked.exists());
+        assert!(!dir.path().join("removable").exists());
+    }
+
+    #[test]
+    fn remove_dir_contents_reports_a_directory_it_cannot_list() {
+        let missing = tempdir().expect("Failed to create temp dir").path().join("missing");
+
+        assert_eq!(remove_dir_contents(&missing, None), (0, vec![missing.clone()]));
+    }
+
+    #[test]
+    fn remove_dir_contents_keeps_what_was_modified_recently() {
+        let dir = tempdir().expect("Failed to create temp dir");
+        fs::create_dir(dir.path().join("stale")).unwrap();
+        fs::write(dir.path().join("stale/installer"), b"").unwrap();
+        fs::write(dir.path().join("recent"), b"").unwrap();
+        set_modified(
+            dir.path().join("stale/installer"),
+            SystemTime::now() - Duration::from_secs(2 * 24 * 60 * 60),
+        );
+        let yesterday = SystemTime::now() - Duration::from_secs(24 * 60 * 60);
+
+        assert_eq!(remove_dir_contents(dir.path(), Some(yesterday)), (1, Vec::new()));
+
+        assert!(!dir.path().join("stale").exists());
+        assert!(dir.path().join("recent").exists());
+    }
+
+    fn set_modified(path: impl AsRef<Path>, modified: SystemTime) {
+        fs::File::options()
+            .write(true)
+            .open(path)
+            .unwrap()
+            .set_modified(modified)
+            .unwrap();
+    }
+
+    #[test]
+    fn is_winget_process_matches_only_winget() {
+        assert!(is_winget_process(OsStr::new("winget.exe"), None));
+        assert!(is_winget_process(OsStr::new("Winget"), None));
+        assert!(is_winget_process(
+            OsStr::new("alias"),
+            Some(Path::new(
+                r"C:\Program Files\WindowsApps\Microsoft.DesktopAppInstaller_1.29.0.0_x64__8wekyb3d8bbwe\winget.exe"
+            ))
+        ));
+
+        assert!(!is_winget_process(OsStr::new("UniGetUI.exe"), None));
+        assert!(!is_winget_process(
+            OsStr::new("explorer"),
+            Some(Path::new(r"C:\Windows\explorer.exe"))
+        ));
     }
 }
