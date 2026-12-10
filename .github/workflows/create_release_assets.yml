@@ -25,10 +25,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Use the Ubuntu 22.04 image to link with a low version of glibc
+        # Use the oldest Ubuntu image GitHub still supports to link with a low version of glibc
         #
         # https://github.com/topgrade-rs/topgrade/issues/1095
-        platform: [ubuntu-22.04, ubuntu-22.04-arm, macos-latest, macos-15-intel, windows-latest]
+        platform: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest, macos-26-intel, windows-latest]
     runs-on: ${{ matrix.platform }}
     env:
       tag: ${{ github.event.client_payload.tag }}
@@ -161,10 +161,10 @@ jobs:
             "aarch64-unknown-linux-musl",
             "x86_64-unknown-freebsd",
           ]
-    # Run this one on an older version as well, to limit glibc to 2.34 instead of 2.39.
-    # Even though this is cross-compiled, it links to the libc6-<arch>-cross installed on the host
-    # (see the apt-get install calls below)
-    runs-on: ubuntu-22.04
+    # cross links against the glibc in its own image (Ubuntu 24.04), but cargo-deb computes the .deb's
+    # libc6 dependency from the libc6-<arch>-cross installed on the host (see the apt-get install calls below).
+    # Keep this at least as new as the cross image, or the .deb declares a lower glibc than the binary needs.
+    runs-on: ubuntu-24.04
     env:
       matrix_target: ${{ matrix.target }}
       tag: ${{ github.event.client_payload.tag }}
