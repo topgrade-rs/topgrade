@@ -207,6 +207,7 @@ pub struct Firmware {
 #[serde(deny_unknown_fields)]
 pub struct Flatpak {
     use_sudo: Option<bool>,
+    only_user: Option<bool>,
 }
 
 #[derive(Deserialize, Default, Debug, Merge)]
@@ -2032,6 +2033,15 @@ impl Config {
     }
 
     #[cfg(target_os = "linux")]
+    pub fn flatpak_only_user(&self) -> bool {
+        self.config_file
+            .flatpak
+            .as_ref()
+            .and_then(|flatpak| flatpak.only_user)
+            .unwrap_or(false)
+    }
+
+    #[cfg(target_os = "linux")]
     str_value!(linux, emerge_sync_flags);
 
     #[cfg(target_os = "linux")]
@@ -2311,6 +2321,19 @@ mod test {
         }
 
         assert_eq!(config_from_toml("").skills_package_manager(), SkillsPackageManager::Npm);
+    }
+
+    /// `flatpak.only_user = true` limits the Flatpak step to the user installation.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn test_flatpak_only_user() {
+        let config = config_from_toml("[flatpak]\nonly_user = true\n");
+        assert!(config.flatpak_only_user());
+
+        let config = config_from_toml("[flatpak]\nuse_sudo = true\n");
+        assert!(!config.flatpak_only_user());
+
+        assert!(!config_from_toml("").flatpak_only_user());
     }
 
     /// Test the default configuration in `config.example.toml` is valid.
