@@ -956,6 +956,10 @@ pub fn run_flatpak(ctx: &ExecutionContext) -> Result<()> {
         ctx.execute(&flatpak).args(&cleanup_args).status_checked()?;
     }
 
+    if ctx.config().flatpak_only_user() {
+        return Ok(());
+    }
+
     print_separator(t!("Flatpak System Packages"));
     if ctx.config().flatpak_use_sudo() || std::env::var("SSH_CLIENT").is_ok() {
         let sudo = ctx.require_sudo()?;

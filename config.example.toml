@@ -415,6 +415,8 @@
 [flatpak]
 # Use sudo for updating the system-wide installation
 # use_sudo = true
+# Only update the user installation, skip the system-wide one
+# only_user = true
 
 
 [distrobox]
