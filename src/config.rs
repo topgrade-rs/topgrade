@@ -62,6 +62,7 @@ pub struct Containers {
     runtime: Option<ContainerRuntime>,
     system_prune: Option<bool>,
     use_sudo: Option<bool>,
+    restart: Option<bool>,
 }
 
 #[derive(Deserialize, Default, Debug, Merge)]
@@ -1128,6 +1129,15 @@ impl Config {
             .containers
             .as_ref()
             .and_then(|containers| containers.system_prune)
+            .unwrap_or(false)
+    }
+
+    /// Whether to recreate Compose projects whose containers run outdated images.
+    pub fn containers_restart(&self) -> bool {
+        self.config_file
+            .containers
+            .as_ref()
+            .and_then(|containers| containers.restart)
             .unwrap_or(false)
     }
 
@@ -2280,12 +2290,14 @@ mod test {
             runtime: Some(ContainerRuntime::Podman),
             system_prune: Some(false),
             use_sudo: None,
+            restart: None,
         };
         let mut right = Containers {
             ignored_containers: None,
             runtime: Some(ContainerRuntime::Docker),
             system_prune: None,
             use_sudo: Some(true),
+            restart: None,
         };
         left.merge(&mut right);
 

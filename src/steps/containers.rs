@@ -1,7 +1,8 @@
+use std::collections::{BTreeMap, HashMap};
 use std::fmt::{Display, Formatter};
 use std::io;
 use std::io::Write;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use color_eyre::eyre::Context;
 use color_eyre::eyre::Result;
@@ -14,6 +15,9 @@ use crate::error::{SkipStep, TopgradeError};
 use crate::terminal::print_separator;
 use crate::{execution_context::ExecutionContext, utils::require};
 use rust_i18n::t;
+use serde::Deserialize;
+
+use crate::sudo::Sudo;
 
 // A string found in the output of docker for containers that weren't found in
 // the docker registry. We use this to gracefully handle and skip containers
@@ -262,6 +266,10 @@ pub fn run_containers(ctx: &ExecutionContext) -> Result<()> {
         }
     }
 
+    if ctx.config().containers_restart() {
+        restart_compose_projects(ctx, &crt, sudo)?;
+    }
+
     if ctx.config().containers_system_prune() {
         // Run system prune to clean up unused containers, networks, and build cache
         if let Some(sudo) = sudo {
@@ -287,4 +295,236 @@ pub fn run_containers(ctx: &ExecutionContext) -> Result<()> {
     }
 
     Ok(())
+}
+
+const COMPOSE_PROJECT_LABEL: &str = "com.docker.compose.project";
+const COMPOSE_WORKING_DIR_LABEL: &str = "com.docker.compose.project.working_dir";
+const COMPOSE_CONFIG_FILES_LABEL: &str = "com.docker.compose.project.config_files";
+
+/// The subset of `docker inspect <container>` output we need.
+#[derive(Debug, Deserialize)]
+struct InspectedContainer {
+    /// ID of the image the container was created from.
+    #[serde(rename = "Image")]
+    image_id: String,
+    #[serde(rename = "Config")]
+    config: InspectedConfig,
+}
+
+#[derive(Debug, Deserialize)]
+struct InspectedConfig {
+    /// Image reference as given by the user, e.g. `nginx:latest`.
+    #[serde(rename = "Image")]
+    image: String,
+    #[serde(rename = "Labels", default)]
+    labels: Option<HashMap<String, String>>,
+}
+
+/// A Compose project, identified by the labels Compose puts on its containers.
+#[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Clone)]
+struct ComposeProject {
+    name: String,
+    working_dir: PathBuf,
+    config_files: Vec<String>,
+}
+
+impl ComposeProject {
+    fn from_labels(labels: &HashMap<String, String>) -> Option<Self> {
+        let name = labels.get(COMPOSE_PROJECT_LABEL)?.clone();
+        let working_dir = PathBuf::from(labels.get(COMPOSE_WORKING_DIR_LABEL)?);
+        let config_files = labels
+            .get(COMPOSE_CONFIG_FILES_LABEL)
+            .map(|files| files.split(',').filter(|f| !f.is_empty()).map(str::to_string).collect())
+            .unwrap_or_default();
+        Some(Self {
+            name,
+            working_dir,
+            config_files,
+        })
+    }
+}
+
+/// Returns the Compose projects that have at least one container running an image
+/// that is no longer the one its image reference points to (i.e., a newer one was pulled).
+///
+/// `current_image_id` maps an image reference to the ID it currently resolves to.
+fn outdated_compose_projects(
+    containers: &[InspectedContainer],
+    current_image_id: impl Fn(&str) -> Option<String>,
+) -> Vec<ComposeProject> {
+    let mut outdated: BTreeMap<String, ComposeProject> = BTreeMap::new();
+    for container in containers {
+        let Some(project) = container.config.labels.as_ref().and_then(ComposeProject::from_labels) else {
+            continue;
+        };
+        let Some(current) = current_image_id(&container.config.image) else {
+            continue;
+        };
+        if current != container.image_id {
+            debug!(
+                "Container of Compose project '{}' runs an outdated image of '{}'",
+                project.name, container.config.image
+            );
+            outdated.entry(project.name.clone()).or_insert(project);
+        }
+    }
+    outdated.into_values().collect()
+}
+
+fn container_cmd(ctx: &ExecutionContext, crt: &Path, sudo: Option<&Sudo>) -> Result<crate::executor::Executor> {
+    Ok(match sudo {
+        Some(sudo) => sudo.execute(ctx, crt)?,
+        None => ctx.execute(crt),
+    })
+}
+
+/// Recreates (`compose up -d`) all Compose projects whose running containers use an
+/// image that has been updated.
+fn restart_compose_projects(ctx: &ExecutionContext, crt: &Path, sudo: Option<&Sudo>) -> Result<()> {
+    let ids = container_cmd(ctx, crt, sudo)?
+        .always()
+        .args(["ps", "--quiet", "--filter", &format!("label={COMPOSE_PROJECT_LABEL}")])
+        .output_checked_utf8()?
+        .stdout;
+    let ids: Vec<&str> = ids.lines().map(str::trim).filter(|id| !id.is_empty()).collect();
+    if ids.is_empty() {
+        debug!("No running Compose containers found");
+        return Ok(());
+    }
+
+    let inspect = container_cmd(ctx, crt, sudo)?
+        .always()
+        .arg("container")
+        .arg("inspect")
+        .args(&ids)
+        .output_checked_utf8()?
+        .stdout;
+    let containers: Vec<InspectedContainer> =
+        serde_json::from_str(&inspect).wrap_err("Failed to parse output of `container inspect`")?;
+
+    let mut image_ids: HashMap<String, Option<String>> = HashMap::new();
+    for container in &containers {
+        let image = &container.config.image;
+        if image_ids.contains_key(image) {
+            continue;
+        }
+        let id = container_cmd(ctx, crt, sudo)?
+            .always()
+            .args(["image", "inspect", "--format", "{{.Id}}", image])
+            .output_checked_utf8()
+            .ok()
+            .map(|o| o.stdout.trim().to_string())
+            .filter(|id| !id.is_empty());
+        image_ids.insert(image.clone(), id);
+    }
+
+    let projects = outdated_compose_projects(&containers, |image| image_ids.get(image).cloned().flatten());
+    if projects.is_empty() {
+        debug!("All Compose projects are up to date");
+        return Ok(());
+    }
+
+    let mut failed = Vec::new();
+    for project in &projects {
+        if !project.working_dir.is_dir() {
+            warn!(
+                "Not restarting Compose project '{}': working directory '{}' does not exist",
+                project.name,
+                project.working_dir.display()
+            );
+            continue;
+        }
+        println!("{}", t!("Restarting Compose project '{name}'", name = project.name));
+        let mut cmd = container_cmd(ctx, crt, sudo)?;
+        cmd.arg("compose")
+            .arg("--project-name")
+            .arg(&project.name)
+            .arg("--project-directory")
+            .arg(&project.working_dir);
+        for file in &project.config_files {
+            cmd.arg("--file").arg(file);
+        }
+        cmd.args(["up", "--detach"]).current_dir(&project.working_dir);
+        if let Err(e) = cmd.status_checked() {
+            error!("Restarting Compose project '{}' failed: {}", project.name, e);
+            failed.push(project.name.as_str());
+        }
+    }
+
+    if !failed.is_empty() {
+        bail!("Failed to restart Compose projects: {}", failed.join(", "));
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn container(image_id: &str, image: &str, project: Option<&str>) -> InspectedContainer {
+        let labels = project.map(|p| {
+            HashMap::from([
+                (COMPOSE_PROJECT_LABEL.to_string(), p.to_string()),
+                (COMPOSE_WORKING_DIR_LABEL.to_string(), format!("/srv/{p}")),
+                (
+                    COMPOSE_CONFIG_FILES_LABEL.to_string(),
+                    format!("/srv/{p}/compose.yml,/srv/{p}/compose.override.yml"),
+                ),
+            ])
+        });
+        InspectedContainer {
+            image_id: image_id.to_string(),
+            config: InspectedConfig {
+                image: image.to_string(),
+                labels,
+            },
+        }
+    }
+
+    #[test]
+    fn finds_projects_with_outdated_images_once() {
+        let containers = vec![
+            container("sha256:old", "nginx:latest", Some("web")),
+            container("sha256:old", "nginx:latest", Some("web")),
+            container("sha256:db", "postgres:16", Some("web")),
+            container("sha256:same", "redis:7", Some("cache")),
+            container("sha256:old", "nginx:latest", None),
+        ];
+        let current = |image: &str| match image {
+            "nginx:latest" => Some("sha256:new".to_string()),
+            "postgres:16" => Some("sha256:db".to_string()),
+            "redis:7" => Some("sha256:same".to_string()),
+            _ => None,
+        };
+        let projects = outdated_compose_projects(&containers, current);
+        assert_eq!(
+            projects,
+            vec![ComposeProject {
+                name: "web".to_string(),
+                working_dir: PathBuf::from("/srv/web"),
+                config_files: vec![
+                    "/srv/web/compose.yml".to_string(),
+                    "/srv/web/compose.override.yml".to_string()
+                ],
+            }]
+        );
+    }
+
+    #[test]
+    fn unknown_image_is_not_outdated() {
+        let containers = vec![container("sha256:old", "gone:latest", Some("web"))];
+        assert!(outdated_compose_projects(&containers, |_| None).is_empty());
+    }
+
+    #[test]
+    fn parses_inspect_json() {
+        let json = r#"[{"Id":"abc","Image":"sha256:1","Config":{"Image":"nginx","Labels":{"com.docker.compose.project":"web","com.docker.compose.project.working_dir":"/srv/web"}}},
+                      {"Id":"def","Image":"sha256:2","Config":{"Image":"alpine","Labels":null}}]"#;
+        let parsed: Vec<InspectedContainer> = serde_json::from_str(json).unwrap();
+        assert_eq!(parsed.len(), 2);
+        let project = ComposeProject::from_labels(parsed[0].config.labels.as_ref().unwrap()).unwrap();
+        assert_eq!(project.name, "web");
+        assert!(project.config_files.is_empty());
+        assert!(parsed[1].config.labels.is_none());
+    }
 }
