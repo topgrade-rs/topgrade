@@ -47,7 +47,7 @@ sysinfo = { version = "0.40.0", default-features = false, features = ["system"] 
 jetbrains-toolbox-updater = "7.0.0"
 indexmap = { version = "2.9.0", features = ["serde"] }
 serde_json = "1.0.145"
-itertools = "0.15.0"
+itertools = "0.16.0"
 clap-cargo = "0.19.0"
 edit = "0.1.5"
 base64 = "0.23.1"
