@@ -13,6 +13,12 @@ local function update_mason()
     assert(vim.wait(600000, function() return refreshed ~= nil end), "registry update timed out")
     assert(refreshed, "registry update failed")
 
+    local uv = vim.uv or vim.loop
+    local deadline = uv.now() + 1800000
+    local function wait_for_packages(done)
+        assert(vim.wait(math.max(0, deadline - uv.now()), done), "package updates timed out")
+    end
+
     local pending, failed = 0, false
     for _, pkg in ipairs(registry.get_installed_packages()) do
         local function complete(success, err)
@@ -25,6 +31,9 @@ local function update_mason()
 
         pending = pending + 1
         local started, err = pcall(function()
+            if pkg:is_installing() then
+                wait_for_packages(function() return not pkg:is_installing() end)
+            end
             local latest = pkg:get_latest_version()
             if latest == pkg:get_installed_version() or not pkg:is_installable({ version = latest }) then
                 complete(true)
@@ -35,7 +44,7 @@ local function update_mason()
         end)
         if not started then complete(false, err) end
     end
-    assert(vim.wait(1800000, function() return pending == 0 end), "package updates timed out")
+    wait_for_packages(function() return pending == 0 end)
     assert(not failed, "package updates failed")
 end
 
@@ -45,6 +54,9 @@ if not ok then
     vim.cmd("cquit 1")
 end
 EOF
+elseif exists(":MasonUpdate")
+    echo "MasonUpdate"
+    MasonUpdate
 endif
 
 " AstroUpdate calls a plugin manager - Lazy as of this writing. So we check for it before
