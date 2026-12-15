@@ -10,13 +10,13 @@ local function update_mason()
     local registry = require("mason-registry")
     local refreshed
     registry.update(function(success) refreshed = success end)
-    assert(vim.wait(600000, function() return refreshed ~= nil end), "registry update timed out")
-    assert(refreshed, "registry update failed")
+    assert(vim.wait(600000, function() return refreshed ~= nil end), vim.env.TOPGRADE_MASON_REGISTRY_TIMEOUT)
+    assert(refreshed, vim.env.TOPGRADE_MASON_REGISTRY_FAILED)
 
     local uv = vim.uv or vim.loop
     local deadline = uv.now() + 1800000
     local function wait_for_packages(done)
-        assert(vim.wait(math.max(0, deadline - uv.now()), done), "package updates timed out")
+        assert(vim.wait(math.max(0, deadline - uv.now()), done), vim.env.TOPGRADE_MASON_PACKAGES_TIMEOUT)
     end
 
     local pending, failed = 0, false
@@ -39,18 +39,19 @@ local function update_mason()
                 complete(true)
                 return
             end
-            print("Updating Mason package " .. pkg.name)
+            local message = vim.env.TOPGRADE_MASON_UPDATING or "Mason {name}"
+            print((message:gsub("{name}", pkg.name)))
             pkg:install({}, complete)
         end)
         if not started then complete(false, err) end
     end
     wait_for_packages(function() return pending == 0 end)
-    assert(not failed, "package updates failed")
+    assert(not failed, vim.env.TOPGRADE_MASON_PACKAGES_FAILED)
 end
 
 local ok, err = pcall(update_mason)
 if not ok then
-    print("Mason: " .. tostring(err))
+    print(tostring(err))
     vim.cmd("cquit 1")
 end
 EOF
