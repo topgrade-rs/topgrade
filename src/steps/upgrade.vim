@@ -1,3 +1,52 @@
+if has("nvim") && exists(":MasonUpdate")
+    lua << EOF
+local function update_mason()
+    local ok, version = pcall(require, "mason.version")
+    if not ok or version.MAJOR_VERSION ~= 2 then
+        vim.cmd("MasonUpdate")
+        return
+    end
+
+    local registry = require("mason-registry")
+    local refreshed
+    registry.update(function(success) refreshed = success end)
+    assert(vim.wait(600000, function() return refreshed ~= nil end), "registry update timed out")
+    assert(refreshed, "registry update failed")
+
+    local pending, failed = 0, false
+    for _, pkg in ipairs(registry.get_installed_packages()) do
+        local function complete(success, err)
+            pending = pending - 1
+            if not success then
+                failed = true
+                print(("Mason %s: %s"):format(pkg.name, tostring(err)))
+            end
+        end
+
+        pending = pending + 1
+        local started, err = pcall(function()
+            local latest = pkg:get_latest_version()
+            if latest == pkg:get_installed_version() or not pkg:is_installable({ version = latest }) then
+                complete(true)
+                return
+            end
+            print("Updating Mason package " .. pkg.name)
+            pkg:install({}, complete)
+        end)
+        if not started then complete(false, err) end
+    end
+    assert(vim.wait(1800000, function() return pending == 0 end), "package updates timed out")
+    assert(not failed, "package updates failed")
+end
+
+local ok, err = pcall(update_mason)
+if not ok then
+    print("Mason: " .. tostring(err))
+    vim.cmd("cquit 1")
+end
+EOF
+endif
+
 " AstroUpdate calls a plugin manager - Lazy as of this writing. So we check for it before
 " others. Add to init.lua:
 " updater = {
@@ -27,11 +76,6 @@ if vim.pack and next(vim.pack.get(nil, { info = false })) ~= nil then
     vim.pack.update(nil, { force = true })
 end
 EOF
-endif
-
-if exists(":MasonUpdate")
-	echo "MasonUpdate"
-	MasonUpdate
 endif
 
 if exists(":NeoBundleUpdate")
