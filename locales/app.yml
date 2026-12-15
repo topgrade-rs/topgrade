@@ -9,6 +9,7 @@ _version: 2
   zh_TW: "目前語言為 %{system_locale}"
   de: "Aktuelle Systemsprache ist %{system_locale}"
   ko: "현재 시스템 로케일은 %{system_locale}입니다"
+  ar: "إعدادات النظام المحلية الحالية هي %{system_locale}"
 "Dry running: {program_name} {arguments}":
   en: "Dry running: %{program_name} %{arguments}"
   lt: "Bandomas paleidimas: %{program_name} %{arguments}"
@@ -18,6 +19,7 @@ _version: 2
   zh_TW: "正在模擬 %{program_name} %{arguments} 的執行過程"
   de: "Testlauf: %{program_name} %{arguments}"
   ko: "모의 실행: %{program_name} %{arguments}"
+  ar: "تشغيل تجريبي: %{program_name} %{arguments}"
 "Executing: {program_name} {arguments}":
   en: "Executing: %{program_name} %{arguments}"
   lt: "Vykdymas: %{program_name} %{arguments}"
@@ -27,6 +29,7 @@ _version: 2
   zh_TW: "执行： %{program_name} %{arguments}"
   de: "Ausführung: %{program_name} %{arguments}"
   ko: "실행 중: %{program_name} %{arguments}"
+  ar: "جارٍ التنفيذ: %{program_name} %{arguments}"
 "with env: {env}":
   en: "with env: %{env}"
   lt: "su env: %{env}"
@@ -36,6 +39,7 @@ _version: 2
   zh_TW: "與env： %{env}"
   de: "mit env: %{env}"
   ko: "환경 변수: %{env}"
+  ar: "مع متغيرات البيئة: %{env}"
 "in {directory}":
   en: "in %{directory}"
   lt: "kataloge %{directory}"
@@ -45,6 +49,7 @@ _version: 2
   zh_TW: "在 %{directory}"
   de: "in %{directory}"
   ko: "위치: %{directory}"
+  ar: "في %{directory}"
 "Rebooting...":
   en: "Rebooting..."
   lt: "Perkraunama..."
@@ -54,6 +59,7 @@ _version: 2
   zh_TW: "正在重新啟動..."
   de: "Neustart..."
   ko: "재부팅 중..."
+  ar: "جارٍ إعادة التشغيل..."
 "Shutting down...":
   en: "Shutting down..."
   lt: "Išjungiamas..."
@@ -63,6 +69,7 @@ _version: 2
   zh_TW: "正在關機..."
   de: "Herunterfahren..."
   ko: "종료하는 중..."
+  ar: "جارٍ إيقاف التشغيل..."
 "Plugins upgraded":
   en: "Plugins upgraded"
   lt: "Įskiepiai atnaujinti"
@@ -72,6 +79,7 @@ _version: 2
   zh_TW: "已更新所有擴充功能"
   de: "Plugins aktualisiert"
   ko: "플러그인 업그레이드 완료"
+  ar: "تمت ترقية الإضافات"
 "Would self-update":
   en: "Would self-update"
   lt: "Atnaujintų save"
@@ -81,6 +89,7 @@ _version: 2
   zh_TW: "將自行更新"
   de: "Würde sich selbst aktualisieren"
   ko: "자체 업데이트를 수행할 예정입니다"
+  ar: "سيُحدّث نفسه"
 "Topgrade was installed with WinGet":
   en: "Topgrade was installed with WinGet"
   lt: "Topgrade įdiegtas naudojant WinGet"
@@ -90,6 +99,7 @@ _version: 2
   zh_TW: "Topgrade 是透過 WinGet 安裝的"
   de: "Topgrade wurde mit WinGet installiert"
   ko: "Topgrade가 WinGet으로 설치되었습니다"
+  ar: "تم تثبيت Topgrade باستخدام WinGet"
 "Pulling":
   en: "Pulling"
   lt: "Traukiama"
@@ -99,6 +109,7 @@ _version: 2
   zh_TW: "正在拉取"
   de: "Abrufen"
   ko: "풀(pull) 중"
+  ar: "جارٍ السحب"
 "Fetching":
   en: "Fetching"
   lt: "Gaunama"
@@ -108,6 +119,7 @@ _version: 2
   zh_TW: "正在獲取"
   de: "Abrufen"
   ko: "페치(fetch) 중"
+  ar: "جارٍ الجلب"
 "No breaking changes":
   en: "No breaking changes"
   lt: "Nėra esminių pakeitimų"
@@ -117,6 +129,7 @@ _version: 2
   zh_TW: "無重大更改"
   de: "Keine inkompatiblen Änderungen"
   ko: "호환성 변경 사항이 없습니다"
+  ar: "لا تغييرات كاسرة"
 "Dropping you to shell. Fix what you need and then exit the shell.":
   en: "Dropping you to shell. Fix what you need and then exit the shell."
   lt: "Perjungiama į komandų eilutę. Pataisykite, kas reikia, ir tada išeikite."
@@ -126,6 +139,7 @@ _version: 2
   zh_TW: "已切換到 shell 環境。修復完畢後請退出 shell 以繼續。"
   de: "Wechsel zur Shell. Beheben Sie die Probleme und verlassen Sie dann die Shell."
   ko: "셸로 전환합니다. 필요한 부분을 수정한 뒤 셸을 종료하세요."
+  ar: "ستنتقل إلى الصدفة. أصلح ما تحتاجه ثم اخرج منها."
 "Topgrade launched in a new tmux session":
   en: "Topgrade launched in a new tmux session"
   lt: "Topgrade paleistas naujoje tmux sesijoje"
@@ -135,6 +149,7 @@ _version: 2
   zh_TW: "Topgrade 已啟動新 tmux 程式"
   de: "Topgrade in einer neuen tmux-Sitzung gestartet"
   ko: "새 tmux 세션에서 Topgrade를 실행했습니다"
+  ar: "تم تشغيل Topgrade في جلسة tmux جديدة"
 "Topgrade upgraded from {from_version} to {to_version}:\n":
   en: "Topgrade upgraded from %{from_version} to %{to_version}:\n"
   lt: "Topgrade atnaujintas nuo %{from_version} iki %{to_version}:\n"
@@ -144,6 +159,7 @@ _version: 2
   zh_TW: "已將 Topgrade 從 %{from_version} 更新至 %{to_version}：\n"
   de: "Topgrade von Version %{from_version} auf %{to_version} aktualisiert:\n"
   ko: "Topgrade가 %{from_version}에서 %{to_version}(으)로 업그레이드되었습니다:\n"
+  ar: "تمت ترقية Topgrade من %{from_version} إلى %{to_version}:\\n"
 "Topgrade is up-to-date":
   en: "Topgrade is up-to-date"
   lt: "Topgrade yra naujausia"
@@ -153,6 +169,7 @@ _version: 2
   zh_TW: "Topgrade 為最新版本"
   de: "Topgrade ist auf dem neuesten Stand"
   ko: "Topgrade가 최신 버전입니다"
+  ar: "Topgrade محدَّث بالفعل"
 "Updating modules...":
   en: "Updating modules..."
   lt: "Atnaujinami moduliai..."
@@ -162,6 +179,7 @@ _version: 2
   zh_TW: "正在更新模組..."
   de: "Module werden aktualisiert..."
   ko: "모듈 업데이트 중..."
+  ar: "جارٍ تحديث الوحدات..."
 "PowerShell Modules Update":
   en: "PowerShell Modules Update"
   lt: "PowerShell modulių atnaujinimas"
@@ -171,6 +189,7 @@ _version: 2
   zh_TW: "PowerShell 模組更新"
   de: "PowerShell-Module Aktualisierung"
   ko: "PowerShell 모듈 업데이트"
+  ar: "تحديث وحدات PowerShell"
 "PowerShell is not installed":
   en: "PowerShell is not installed"
   lt: "PowerShell nėra įdiegtas"
@@ -180,6 +199,7 @@ _version: 2
   zh_TW: "未安裝 PowerShell"
   de: "PowerShell ist nicht installiert"
   ko: "PowerShell이 설치되어 있지 않습니다"
+  ar: "PowerShell غير مثبّت"
 "Cannot detect PowerShell in a dumb terminal":
   en: "Cannot detect PowerShell in a dumb terminal"
   lt: "Nepavyko aptikti PowerShell ribotame terminale"
@@ -189,6 +209,7 @@ _version: 2
   zh_TW: "無法在簡易終端機中偵測 PowerShell"
   de: "PowerShell kann in einem eingeschränkten Terminal nicht erkannt werden"
   ko: "dumb 터미널에서는 PowerShell을 감지할 수 없습니다"
+  ar: "تعذّر اكتشاف PowerShell في طرفية بسيطة"
 "{binary} at {path} is a wrapper script":
   en: "%{binary} at %{path} is a wrapper script"
   lt: "%{binary} kelyje %{path} yra apvalkalo scenarijus"
@@ -198,6 +219,7 @@ _version: 2
   zh_TW: "%{path} 處的 %{binary} 是一個包裝指令稿"
   de: "%{binary} unter %{path} ist ein Wrapper-Skript"
   ko: "%{path}의 %{binary}은(는) 래퍼 스크립트입니다"
+  ar: "%{binary} في %{path} هو سكربت غلاف"
 "PowerShellGet Update-Module is unavailable or could not be loaded. Skipping PowerShell module updates.":
   en: "PowerShellGet Update-Module is unavailable or could not be loaded. Skipping PowerShell module updates."
   lt: "PowerShellGet Update-Module nepasiekiama arba jos nepavyko įkelti. Praleidžiamas PowerShell modulių atnaujinimas."
@@ -207,6 +229,7 @@ _version: 2
   zh_TW: "PowerShellGet Update-Module 無法使用或無法載入。正在略過 PowerShell 模組更新。"
   de: "PowerShellGet Update-Module ist nicht verfügbar oder konnte nicht geladen werden. PowerShell-Modulaktualisierung wird übersprungen."
   ko: "PowerShellGet Update-Module을 사용할 수 없거나 불러오지 못했습니다. PowerShell 모듈 업데이트를 건너뜁니다."
+  ar: "أمر Update-Module من PowerShellGet غير متاح أو تعذّر تحميله. سيتم تخطي تحديث وحدات PowerShell."
 "Error detecting current distribution: {error}":
   en: "Error detecting current distribution: %{error}"
   lt: "Klaida nustatant dabartinę distribuciją: %{error}"
@@ -216,6 +239,7 @@ _version: 2
   zh_TW: "無法偵測作業系統：%{error}"
   de: "Fehler bei der Erkennung der aktuellen Distribution: %{error}"
   ko: "현재 배포판을 감지하는 중 오류 발생: %{error}"
+  ar: "خطأ في اكتشاف التوزيعة الحالية: %{error}"
 "Error: {error}":
   en: "Error: %{error}"
   lt: "Klaida: %{error}"
@@ -225,6 +249,7 @@ _version: 2
   zh_TW: "錯誤：%{error}"
   de: "Fehler: %{error}"
   ko: "오류: %{error}"
+  ar: "خطأ: %{error}"
 "Failed":
   en: "Failed"
   lt: "Nepavyko"
@@ -234,6 +259,7 @@ _version: 2
   zh_TW: "失敗"
   de: "Fehlgeschlagen"
   ko: "실패:"
+  ar: "فشل"
 "pulling":
   en: "pulling"
   lt: "traukiama"
@@ -243,6 +269,7 @@ _version: 2
   zh_TW: "正在拉取"
   de: "abrufen"
   ko: "풀(pull)"
+  ar: "جارٍ السحب"
 "fetching":
   en: "fetching"
   lt: "gaunama"
@@ -252,6 +279,7 @@ _version: 2
   zh_TW: "正在獲取"
   de: "abrufen"
   ko: "페치(fetch)"
+  ar: "جارٍ الجلب"
 "Changed":
   en: "Changed"
   lt: "Pakeista"
@@ -261,6 +289,7 @@ _version: 2
   zh_TW: "已更改"
   de: "Geändert"
   ko: "변경됨"
+  ar: "تغيّر"
 "Up-to-date":
   en: "Up-to-date"
   lt: "Atnaujinta"
@@ -270,6 +299,7 @@ _version: 2
   zh_TW: "已為最新版本"
   de: "Aktuell"
   ko: "최신 상태"
+  ar: "محدَّث"
 "Self update":
   en: "Self update"
   lt: "Savarankiškas atnaujinimas"
@@ -279,6 +309,7 @@ _version: 2
   zh_TW: "自行更新"
   de: "Selbstaktualisierung"
   ko: "자체 업데이트"
+  ar: "تحديث ذاتي"
 
 # The following 2 strings are used in the same sentence
 # i.e. *Only* updated repositories will be shown...
@@ -293,6 +324,7 @@ _version: 2
   zh_TW: "將僅"
   de: "Nur"
   ko: "업데이트된"
+  ar: "فقط"
 "updated repositories will be shown...":
   en: "updated repositories will be shown..."
   lt: "bus rodomos atnaujintos saugyklos..."
@@ -302,6 +334,7 @@ _version: 2
   zh_TW: "顯示被更新的 git 來源..."
   de: "aktualisierte Repositories werden angezeigt..."
   ko: "저장소만 표시됩니다..."
+  ar: "المستودعات المحدَّثة هي التي ستُعرض..."
 
 "because it has no remotes":
   en: "because it has no remotes"
@@ -312,6 +345,7 @@ _version: 2
   zh_TW: "因為其沒有遠端來源"
   de: "da keine Remote-Quellen vorhanden sind"
   ko: "(원격 저장소 없음)"
+  ar: "لأنه لا يملك مستودعات بعيدة"
 "Skipping":
   en: "Skipping"
   lt: "Praleidžiama"
@@ -321,6 +355,7 @@ _version: 2
   zh_TW: "正在略過"
   de: "Überspringe"
   ko: "건너뜀"
+  ar: "جارٍ التخطي"
 "Pacman backup configuration files found:":
   en: "Pacman backup configuration files found:"
   lt: "Rasti Pacman atsarginės konfigūracijos failai:"
@@ -330,6 +365,7 @@ _version: 2
   zh_TW: "找到 Pacman 設定備份檔："
   de: "Pacman-Backup-Konfigurationsdateien gefunden:"
   ko: "Pacman 백업 설정 파일이 발견되었습니다:"
+  ar: "وُجدت ملفات إعدادات احتياطية لـ Pacman:"
 "The package audit was successful, but vulnerable packages still remain on the system":
   en: "The package audit was successful, but vulnerable packages still remain on the system"
   lt: "Paketų patikra buvo sėkminga, tačiau sistemoje vis dar yra pažeidžiamų paketų"
@@ -339,6 +375,7 @@ _version: 2
   zh_TW: "雖然套件審查成功，但系統仍然殘留危險套件"
   de: "Das Paket-Audit war erfolgreich, aber es befinden sich noch anfällige Pakete im System"
   ko: "패키지 감사는 성공했지만, 취약한 패키지가 시스템에 여전히 남아 있습니다"
+  ar: "نجح تدقيق الحزم، لكن ما زالت هناك حزم قابلة للاستغلال في النظام"
 "Syncing Portage":
   en: "Syncing Portage"
   lt: "Sinchronizuojamas Portage"
@@ -348,6 +385,7 @@ _version: 2
   zh_TW: "正在同步 Portage"
   de: "Synchronisiere Portage"
   ko: "Portage 동기화 중"
+  ar: "جارٍ مزامنة Portage"
 "Finding available software":
   en: "Finding available software"
   lt: "Ieškoma prieinamos programinės įrangos"
@@ -357,6 +395,7 @@ _version: 2
   zh_TW: "正在尋找可用的軟體"
   de: "Suche nach verfügbarer Software"
   ko: "사용 가능한 소프트웨어를 찾는 중"
+  ar: "جارٍ البحث عن البرامج المتاحة"
 "A system update is available. Do you wish to install it?":
   en: "A system update is available. Do you wish to install it?"
   lt: "Yra sistemos atnaujinimas. Ar norite jį įdiegti?"
@@ -366,6 +405,7 @@ _version: 2
   zh_TW: "系統更新已就緒。是否立即安裝？"
   de: "Ein System-Update ist verfügbar. Möchten Sie es installieren?"
   ko: "시스템 업데이트가 있습니다. 설치하시겠습니까?"
+  ar: "يتوفر تحديث للنظام. أتريد تثبيته؟"
 "No new software available.":
   en: "No new software available."
   lt: "Nėra naujos programinės įrangos."
@@ -375,6 +415,7 @@ _version: 2
   zh_TW: "沒有新軟體。"
   de: "Keine neue Software verfügbar."
   ko: "새로운 소프트웨어가 없습니다."
+  ar: "لا يتوفر برنامج جديد."
 "No Xcode releases installed.":
   en: "No Xcode releases installed."
   lt: "Nėra įdiegtų Xcode versijų."
@@ -384,6 +425,7 @@ _version: 2
   zh_TW: "尚未安裝 Xcode 發行版。"
   de: "Keine Xcode-Versionen installiert."
   ko: "설치된 Xcode 릴리스가 없습니다."
+  ar: "لا توجد إصدارات Xcode مثبّتة."
 "Would you like to move the former Xcode release to the trash?":
   en: "Would you like to move the former Xcode release to the trash?"
   lt: "Ar norėtumėte perkelti ankstesnę Xcode versiją į šiukšliadėžę?"
@@ -393,6 +435,7 @@ _version: 2
   zh_TW: "是否將舊版 Xcode 移至垃圾桶？"
   de: "Möchten Sie die frühere Xcode-Version in den Papierkorb verschieben?"
   ko: "이전 Xcode 릴리스를 휴지통으로 이동하시겠습니까?"
+  ar: "أتريد نقل إصدار Xcode السابق إلى سلة المهملات؟"
 "New Xcode release detected:":
   en: "New Xcode release detected:"
   lt: "Nustatyta nauja Xcode versija:"
@@ -402,6 +445,7 @@ _version: 2
   zh_TW: "有新的 Xcode 版本："
   de: "Neue Xcode-Version erkannt:"
   ko: "새로운 Xcode 릴리스가 발견되었습니다:"
+  ar: "تم اكتشاف إصدار جديد من Xcode:"
 "Would you like to install it?":
   en: "Would you like to install it?"
   lt: "Ar norite ją įdiegti?"
@@ -411,6 +455,7 @@ _version: 2
   zh_TW: "是否立即安裝？"
   de: "Möchten Sie sie installieren?"
   ko: "설치하시겠습니까?"
+  ar: "أتريد تثبيته؟"
 "No global packages installed":
   en: "No global packages installed"
   lt: "Nėra įdiegtų globalių paketų."
@@ -420,6 +465,7 @@ _version: 2
   zh_TW: "尚未安裝全域套件"
   de: "Keine globalen Pakete installiert"
   ko: "설치된 전역 패키지가 없습니다"
+  ar: "لا توجد حزم عامة مثبّتة"
 "Remote Topgrade launched in tmux":
   en: "Remote Topgrade launched in tmux"
   lt: "Nuotolinis Topgrade paleistas tmux sesijoje"
@@ -429,6 +475,7 @@ _version: 2
   zh_TW: "已在 tmux 中啟動遠端 Topgrade 程序"
   de: "Remote-Topgrade in tmux gestartet"
   ko: "tmux에서 원격 Topgrade를 실행했습니다"
+  ar: "تم تشغيل Topgrade عن بُعد في tmux"
 "Remote Topgrade launched in an external terminal":
   en: "Remote Topgrade launched in an external terminal"
   lt: "Nuotolinis Topgrade paleistas išoriniame terminale"
@@ -438,6 +485,7 @@ _version: 2
   zh_TW: "已在新終端機視窗中啟動遠端 Topgrade"
   de: "Remote-Topgrade in einem externen Terminal gestartet"
   ko: "외부 터미널에서 원격 Topgrade를 실행했습니다"
+  ar: "تم تشغيل Topgrade عن بُعد في طرفية خارجية"
 "Collecting Vagrant boxes":
   en: "Collecting Vagrant boxes"
   lt: "Renkamos Vagrant dėžutės"
@@ -447,6 +495,7 @@ _version: 2
   zh_TW: "正在收集 Vagrant 盒子"
   de: "Sammle Vagrant-Boxen"
   ko: "Vagrant 박스를 수집하는 중"
+  ar: "جارٍ جمع صناديق Vagrant"
 "No Vagrant directories were specified in the configuration file":
   en: "No Vagrant directories were specified in the configuration file"
   lt: "Konfigūracijos faile nebuvo nurodyta jokių Vagrant katalogų."
@@ -456,6 +505,7 @@ _version: 2
   zh_TW: "尚未在設定檔中指定 Vagrant 資料夾"
   de: "In der Konfigurationsdatei wurden keine Vagrant-Verzeichnisse angegeben"
   ko: "설정 파일에 Vagrant 디렉터리가 지정되지 않았습니다"
+  ar: "لم تُحدد أي مجلدات Vagrant في ملف الإعدادات"
 "Vagrant boxes":
   en: "Vagrant boxes"
   lt: "Vagrant dėžutės"
@@ -465,6 +515,7 @@ _version: 2
   zh_TW: "Vagrant 盒子"
   de: "Vagrant-Boxen"
   ko: "Vagrant 박스"
+  ar: "صناديق Vagrant"
 "No outdated boxes":
   en: "No outdated boxes"
   lt: "Nėra pasenusių dėžučių"
@@ -474,6 +525,7 @@ _version: 2
   zh_TW: "沒有需要更新的盒子"
   de: "Keine veralteten Boxen"
   ko: "오래된 박스가 없습니다"
+  ar: "لا صناديق قديمة"
 "Summary":
   en: "Summary"
   lt: "Santrauka"
@@ -483,6 +535,7 @@ _version: 2
   zh_TW: "結果"
   de: "Zusammenfassung"
   ko: "요약"
+  ar: "الملخص"
 "Topgrade finished with errors":
   en: "Topgrade finished with errors"
   lt: "Topgrade užbaigtas su klaidomis"
@@ -492,6 +545,7 @@ _version: 2
   zh_TW: "Topgrade 執行部分成功"
   de: "Topgrade wurde mit Fehlern beendet"
   ko: "Topgrade가 오류와 함께 종료되었습니다"
+  ar: "انتهى Topgrade مع أخطاء"
 "Topgrade finished successfully":
   en: "Topgrade finished successfully"
   lt: "Topgrade sėkmingai užbaigtas"
@@ -501,6 +555,7 @@ _version: 2
   zh_TW: "Topgrade 執行成功"
   de: "Topgrade wurde erfolgreich beendet"
   ko: "Topgrade가 성공적으로 완료되었습니다"
+  ar: "انتهى Topgrade بنجاح"
 "Topgrade {version_str} Breaking Changes":
   en: "Topgrade %{version_str} Breaking Changes"
   lt: "Topgrade %{version_str} esminiai pakeitimai"
@@ -510,6 +565,7 @@ _version: 2
   zh_TW: "Topgrade %{version_str} 重大更改"
   de: "Topgrade %{version_str} Inkompatible Änderungen"
   ko: "Topgrade %{version_str} 호환성 변경 사항"
+  ar: "التغييرات الكاسرة في Topgrade %{version_str}"
 "Path {path} doesn't exist":
   en: "Path %{path} doesn't exist"
   lt: "Kelias %{path} neegzistuoja"
@@ -519,6 +575,7 @@ _version: 2
   zh_TW: "路徑 %{path} 不存在"
   de: "Pfad %{path} existiert nicht"
   ko: "경로 %{path}이(가) 존재하지 않습니다"
+  ar: "المسار %{path} غير موجود"
 "Cannot find {binary_name} in PATH":
   en: "Cannot find %{binary_name} in PATH"
   lt: "Nepavyksta rasti %{binary_name} PATH aplanke"
@@ -528,6 +585,7 @@ _version: 2
   zh_TW: "在 $PATH 中找不到 %{binary_name} 執行檔"
   de: "Kann %{binary_name} nicht im PATH finden"
   ko: "PATH에서 %{binary_name}을(를) 찾을 수 없습니다"
+  ar: "تعذّر العثور على %{binary_name} في PATH"
 "Cannot find any of {binary_names} in PATH":
   en: "Cannot find any of %{binary_names} in PATH"
   lt: "Nepavyksta rasti jokių %{binary_names} PATH sąraše"
@@ -537,6 +595,7 @@ _version: 2
   zh_TW: "在 PATH 中找不到 %{binary_names}"
   de: "Kann keines von %{binary_names} im PATH finden"
   ko: "PATH에서 %{binary_names} 중 어느 것도 찾을 수 없습니다"
+  ar: "تعذّر العثور على أي من %{binary_names} في PATH"
 "None of {paths} exist":
   en: "None of %{paths} exist"
   lt: "Nė vienas iš %{paths} neegzistuoja"
@@ -546,6 +605,7 @@ _version: 2
   zh_TW: "%{paths} 均不存在"
   de: "Keiner von %{paths} existiert"
   ko: "%{paths} 중 존재하는 경로가 없습니다"
+  ar: "لا وجود لأي من %{paths}"
 "Failed to get a UTF-8 encoded hostname":
   en: "Failed to get a UTF-8 encoded hostname"
   lt: "Nepavyko gauti UTF-8 koduoto kompiuterio pavadinimo"
@@ -555,6 +615,7 @@ _version: 2
   zh_TW: "無法取得 UTF-8 編碼的主機名稱"
   de: "Fehler beim Abrufen eines UTF-8-kodierten Hostnamens"
   ko: "UTF-8로 인코딩된 호스트 이름 가져오기에 실패했습니다"
+  ar: "تعذّر الحصول على اسم مضيف بترميز UTF-8"
 "Failed to get hostname: {err}":
   en: "Failed to get hostname: %{err}"
   lt: "Nepavyko gauti kompiuterio pavadinimo: %{err}"
@@ -564,6 +625,7 @@ _version: 2
   zh_TW: "無法取得主機名稱：%{err}"
   de: "Fehler beim Abrufen des Hostnamens: %{err}"
   ko: "호스트 이름 가져오기에 실패했습니다: %{err}"
+  ar: "تعذّر الحصول على اسم المضيف: %{err}"
 "{python} is a Python 2, skip.":
   en: "%{python} is a Python 2, skip."
   lt: "%{python} yra Python 2, praleidžiama."
@@ -573,6 +635,7 @@ _version: 2
   zh_TW: "%{python} 是 Python 2，略過。"
   de: "%{python} ist Python 2, überspringe."
   ko: "%{python}은(는) Python 2이므로 건너뜁니다."
+  ar: "%{python} هو Python 2، سيتم تخطيه."
 "{python} is a Python shim, skip.":
   en: "%{python} is a Python shim, skip."
   lt: "%{python} yra Python tarpinė, praleidžiama."
@@ -582,6 +645,7 @@ _version: 2
   zh_TW: "%{python} 是 Python shim，略過。"
   de: "%{python} ist ein Python-Shim, überspringe."
   ko: "%{python}은(는) Python shim이므로 건너뜁니다."
+  ar: "%{python} هو غلاف Python، سيتم تخطيه."
 "{key} failed:":
   en: "%{key} failed:"
   lt: "%{key} nepavyko:"
@@ -591,6 +655,7 @@ _version: 2
   zh_TW: "%{key} 失敗："
   de: "%{key} fehlgeschlagen:"
   ko: "%{key} 실패:"
+  ar: "فشل %{key}:"
 "{step_name} failed":
   en: "%{step_name} failed"
   lt: "%{step_name} nepavyko."
@@ -600,6 +665,7 @@ _version: 2
   zh_TW: "%{step_name} 失敗"
   de: "%{step_name} fehlgeschlagen"
   ko: "%{step_name} 실패"
+  ar: "فشل %{step_name}"
 "DragonFly BSD Packages":
   en: "DragonFly BSD Packages"
   lt: "DragonFly BSD paketai"
@@ -609,6 +675,7 @@ _version: 2
   zh_TW: "DragonFly BSD 套件"
   de: "DragonFly BSD Pakete"
   ko: "DragonFly BSD 패키지"
+  ar: "حزم DragonFly BSD"
 "DragonFly BSD Audit":
   en: "DragonFly BSD Audit"
   lt: "DragonFly BSD auditas"
@@ -618,6 +685,7 @@ _version: 2
   zh_TW: "DragonFly BSD 審查"
   de: "DragonFly BSD Audit"
   ko: "DragonFly BSD 감사"
+  ar: "تدقيق DragonFly BSD"
 "FreeBSD Update":
   en: "FreeBSD Update"
   lt: "FreeBSD atnaujinimas"
@@ -627,6 +695,7 @@ _version: 2
   zh_TW: "FreeBSD 更新"
   de: "FreeBSD Update"
   ko: "FreeBSD 업데이트"
+  ar: "تحديث FreeBSD"
 "FreeBSD Packages":
   en: "FreeBSD Packages"
   lt: "FreeBSD paketai"
@@ -636,6 +705,7 @@ _version: 2
   zh_TW: "FreeBSD 套件"
   de: "FreeBSD Pakete"
   ko: "FreeBSD 패키지"
+  ar: "حزم FreeBSD"
 "FreeBSD Audit":
   en: "FreeBSD Audit"
   lt: "FreeBSD auditas"
@@ -645,6 +715,7 @@ _version: 2
   zh_TW: "FreeBSD 審查"
   de: "FreeBSD Audit"
   ko: "FreeBSD 감사"
+  ar: "تدقيق FreeBSD"
 "System update":
   en: "System update"
   lt: "Sistemos atnaujinimas"
@@ -654,6 +725,7 @@ _version: 2
   zh_TW: "系統更新"
   de: "System-Update"
   ko: "시스템 업데이트"
+  ar: "تحديث النظام"
 "needrestart will be run by the package manager":
   en: "needrestart will be run by the package manager"
   lt: "needrestart paleistas paketų tvarkyklės"
@@ -663,6 +735,7 @@ _version: 2
   zh_TW: "needrestart 將被套件管理員執行"
   de: "needrestart wird vom Paketmanager ausgeführt"
   ko: "needrestart는 패키지 관리자가 실행합니다"
+  ar: "سيشغّل مدير الحزم needrestart"
 "Check for needed restarts":
   en: "Check for needed restarts"
   lt: "Tikrinama, ar reikia perkrauti sistemą"
@@ -672,6 +745,7 @@ _version: 2
   zh_TW: "正在檢查是否需要重新啟動系統"
   de: "Überprüfe auf notwendige Neustarts"
   ko: "재시작이 필요한지 확인"
+  ar: "التحقق من عمليات إعادة التشغيل المطلوبة"
 "Should not run in WSL":
   en: "Should not run in WSL"
   lt: "Neturėtų būti paleista WSL aplinkoje"
@@ -681,6 +755,7 @@ _version: 2
   zh_TW: "不應在 WSL 中執行"
   de: "Sollte nicht in WSL ausgeführt werden"
   ko: "WSL에서는 실행하면 안 됩니다"
+  ar: "لا ينبغي التشغيل داخل WSL"
 "Firmware upgrades":
   en: "Firmware upgrades"
   lt: "Firmware atnaujinimai"
@@ -690,6 +765,7 @@ _version: 2
   zh_TW: "韌體更新"
   de: "Firmware-Updates"
   ko: "펌웨어 업그레이드"
+  ar: "ترقيات البرامج الثابتة"
 "fwupdmgr found firmware updates, but applying these is disabled in the config. Run 'fwupdmgr update' to update firmware manually.":
   en: "fwupdmgr found firmware updates, but applying these is disabled in the config. Run 'fwupdmgr update' to update firmware manually."
   lt: "fwupdmgr rado programinės aparatinės įrangos atnaujinimų, tačiau jų taikymas išjungtas konfigūracijoje. Paleiskite 'fwupdmgr update', kad atnaujintumėte rankiniu būdu."
@@ -699,6 +775,7 @@ _version: 2
   zh_TW: "fwupdmgr 找到了韌體更新，但設定中已停用自動套用。執行 'fwupdmgr update' 手動更新韌體。"
   de: "fwupdmgr hat Firmware-Updates gefunden, aber deren Anwendung ist in der Konfiguration deaktiviert. Führen Sie 'fwupdmgr update' aus, um die Firmware manuell zu aktualisieren."
   ko: "fwupdmgr가 펌웨어 업데이트를 발견했지만, 설정에서 적용이 비활성화되어 있습니다. 펌웨어를 수동으로 업데이트하려면 'fwupdmgr update'를 실행하세요."
+  ar: "وجد fwupdmgr تحديثات للبرامج الثابتة، لكن تطبيقها معطّل في الإعدادات. شغّل 'fwupdmgr update' لتحديث البرامج الثابتة يدويًا."
 "Flatpak System Packages":
   en: "Flatpak System Packages"
   lt: "Flatpak sistemos paketai"
@@ -708,6 +785,7 @@ _version: 2
   zh_TW: "Flatpak 系統套件"
   de: "Flatpak Systempakete"
   ko: "Flatpak 시스템 패키지"
+  ar: "حزم Flatpak للنظام"
 "Flatpak User Packages":
   en: "Flatpak User Packages"
   lt: "Flatpak vartotojo paketai"
@@ -717,6 +795,7 @@ _version: 2
   zh_TW: "Flatpak 使用者套件"
   de: "Flatpak Benutzerpakete"
   ko: "Flatpak 사용자 패키지"
+  ar: "حزم Flatpak للمستخدم"
 "Snapd socket does not exist":
   en: "Snapd socket does not exist"
   lt: "Snapd lizdas neegzistuoja"
@@ -726,6 +805,7 @@ _version: 2
   zh_TW: "找不到 Snapd 套接字"
   de: "Snapd-Socket existiert nicht"
   ko: "Snapd 소켓이 존재하지 않습니다"
+  ar: "مقبس Snapd غير موجود"
 "You need to specify at least one container":
   en: "You need to specify at least one container"
   lt: "Turite nurodyti bent vieną konteinerį"
@@ -735,6 +815,7 @@ _version: 2
   zh_TW: "必須指定至少一個容器"
   de: "Sie müssen mindestens einen Container angeben"
   ko: "컨테이너를 하나 이상 지정해야 합니다"
+  ar: "عليك تحديد حاوية واحدة على الأقل"
 "Skipped in --yes":
   en: "Skipped in --yes"
   lt: "Praleista naudojant --yes"
@@ -744,6 +825,7 @@ _version: 2
   zh_TW: "指定 --yes，略過"
   de: "Übersprungen mit --yes"
   ko: "--yes 모드에서는 건너뜁니다"
+  ar: "تم التخطي بسبب --yes"
 "Configuration update":
   en: "Configuration update"
   lt: "Konfigūracijos atnaujinimas"
@@ -753,6 +835,7 @@ _version: 2
   zh_TW: "設定更新"
   de: "Konfigurationsaktualisierung"
   ko: "설정 업데이트"
+  ar: "تحديث الإعدادات"
 "Going to execute `waydroid upgrade`, which would STOP the running container, is this ok?":
   en: "Going to execute `waydroid upgrade`, which would STOP the running container, is this ok?"
   lt: "Vykdysime `waydroid upgrade`, kuris sustabdys veikiančią konteinerį, ar tai priimtina?"
@@ -762,6 +845,7 @@ _version: 2
   zh_TW: "將執行 `waydroid upgrade`，並且「停止」執行容器。是否繼續？"
   de: "`waydroid upgrade` wird ausgeführt, was den laufenden Container STOPPEN würde. Ist das in Ordnung?"
   ko: "`waydroid upgrade`를 실행하면 실행 중인 컨테이너가 중지됩니다. 계속하시겠습니까?"
+  ar: "سيُشغَّل `waydroid upgrade`، وهذا سيوقف الحاوية العاملة. هل هذا مقبول؟"
 "Skip the Waydroid step because the user doesn't want to proceed":
   en: "Skip the Waydroid step because the user doesn't want to proceed"
   lt: "Praleisti Waydroid žingsnį, nes vartotojas nenori tęsti"
@@ -771,6 +855,7 @@ _version: 2
   zh_TW: "使用者指定略過 Waydroid 程式"
   de: "Überspringe den Waydroid-Schritt, da der Benutzer nicht fortfahren möchte"
   ko: "사용자가 진행을 원하지 않아 Waydroid 단계를 건너뜁니다"
+  ar: "تخطي خطوة Waydroid لأن المستخدم لا يريد المتابعة"
 "Mac App Store":
   en: "Mac App Store"
   lt: "macOS programų parduotuvė"
@@ -780,6 +865,7 @@ _version: 2
   zh_TW: "Mac App Store"
   de: "Mac App Store"
   ko: "Mac App Store"
+  ar: "Mac App Store"
 "macOS system update":
   en: "macOS system update"
   lt: "macOS sistemos atnaujinimas"
@@ -789,6 +875,7 @@ _version: 2
   zh_TW: "macOS 系統更新"
   de: "macOS Systemupdate"
   ko: "macOS 시스템 업데이트"
+  ar: "تحديث نظام macOS"
 "OpenBSD Update":
   en: "OpenBSD Update"
   lt: "OpenBSD atnaujinimas"
@@ -798,6 +885,7 @@ _version: 2
   zh_TW: "OpenBSD 更新"
   de: "OpenBSD Update"
   ko: "OpenBSD 업데이트"
+  ar: "تحديث OpenBSD"
 "OpenBSD Packages":
   en: "OpenBSD Packages"
   lt: "OpenBSD paketai"
@@ -807,6 +895,7 @@ _version: 2
   zh_TW: "OpenBSD 套件"
   de: "OpenBSD Pakete"
   ko: "OpenBSD 패키지"
+  ar: "حزم OpenBSD"
 "`fisher` is not defined in `fish`":
   en: "`fisher` is not defined in `fish`"
   lt: "`fisher` nėra apibrėžtas `fish` aplinkoje"
@@ -816,6 +905,7 @@ _version: 2
   zh_TW: "`fisher` 未在 `fish` 中指定"
   de: "`fisher` ist in `fish` nicht definiert"
   ko: "`fish`에 `fisher`가 정의되어 있지 않습니다"
+  ar: "`fisher` غير معرّف في `fish`"
 "`fish_plugins` path doesn't exist: {err}":
   en: "`fish_plugins` path doesn't exist: %{err}"
   lt: "`fish_plugins` kelias neegzistuoja: %{err}"
@@ -825,6 +915,7 @@ _version: 2
   zh_TW: "不存在 `fish_plugins` 路徑：%{err}"
   de: "Der Pfad `fish_plugins` existiert nicht: %{err}"
   ko: "`fish_plugins` 경로가 존재하지 않습니다: %{err}"
+  ar: "مسار `fish_plugins` غير موجود: %{err}"
 "`fish_update_completions` is not available":
   en: "`fish_update_completions` is not available"
   lt: "`fish_update_completions` nėra prieinamas"
@@ -834,6 +925,7 @@ _version: 2
   zh_TW: "無法使用 `fish_update_completions`"
   de: "`fish_update_completions` ist nicht verfügbar"
   ko: "`fish_update_completions`을(를) 사용할 수 없습니다"
+  ar: "`fish_update_completions` غير متاح"
 "Desktop does not appear to be GNOME":
   en: "Desktop does not appear to be GNOME"
   lt: "Darbalaukis, matyt, nėra GNOME"
@@ -843,6 +935,7 @@ _version: 2
   zh_TW: "桌面環境不是 GNOME"
   de: "Desktop scheint nicht GNOME zu sein"
   ko: "데스크톱이 GNOME이 아닌 것 같습니다"
+  ar: "يبدو أن سطح المكتب ليس GNOME"
 "Command `apm` does not appear to be the Atom Package Manager":
   en: "Command `apm` does not appear to be the Atom Package Manager"
   lt: "Panašu, kad komanda `apm` nėra „Atom Package Manager“"
@@ -852,6 +945,7 @@ _version: 2
   zh_TW: "`apm` 命令似乎不是 Atom Package Manager"
   de: "Der Befehl `apm` scheint nicht der Atom Package Manager zu sein"
   ko: "`apm` 명령이 Atom Package Manager가 아닌 것 같습니다"
+  ar: "الأمر `apm` لا يبدو أنه Atom Package Manager"
 "GNOME Shell extensions are unregistered in DBus":
   en: "GNOME Shell extensions are unregistered in DBus"
   lt: "GNOME Shell priedai nėra užregistruoti DBus'e"
@@ -861,6 +955,7 @@ _version: 2
   zh_TW: "GNOME Shell 擴充功能在 DBus 中未被註冊"
   de: "GNOME-Shell-Erweiterungen sind im DBus nicht registriert"
   ko: "GNOME Shell 확장이 DBus에 등록되어 있지 않습니다"
+  ar: "إضافات GNOME Shell غير مسجّلة في DBus"
 "GNOME Shell extensions":
   en: "GNOME Shell extensions"
   lt: "GNOME Shell priedai"
@@ -870,6 +965,7 @@ _version: 2
   zh_TW: "GNOME Shell 擴充功能"
   de: "GNOME-Shell-Erweiterungen"
   ko: "GNOME Shell 확장"
+  ar: "إضافات GNOME Shell"
 "Not a custom brew for macOS":
   en: "Not a custom brew for macOS"
   lt: "Nėra pritaikyto macOS brew"
@@ -879,6 +975,7 @@ _version: 2
   zh_TW: "不是專門的 macOS brew"
   de: "Kein angepasstes Brew für macOS"
   ko: "macOS용 사용자 지정 brew가 아닙니다"
+  ar: "ليس brew مخصّصًا لـ macOS"
 "Homebrew cask support on Linux requires Homebrew 4.5.0 or later (found {version})":
   en: "Homebrew cask support on Linux requires Homebrew 4.5.0 or later (found %{version})"
   lt: "Homebrew cask palaikymas Linux sistemoje reikalauja Homebrew 4.5.0 arba naujesnes versijos (rasta %{version})"
@@ -888,6 +985,7 @@ _version: 2
   zh_TW: "Linux 上的 Homebrew cask 支援需要 Homebrew 4.5.0 或更高版本（找到 %{version}）"
   de: "Homebrew-Cask-Unterstützung unter Linux erfordert Homebrew 4.5.0 oder höher (gefunden %{version})"
   ko: "Linux에서 Homebrew cask를 지원하려면 Homebrew 4.5.0 이상이 필요합니다 (현재 %{version})"
+  ar: "دعم Homebrew cask على Linux يتطلب Homebrew 4.5.0 أو أحدث (الموجود %{version})"
 "nix-darwin on macOS must be upgraded via darwin-rebuild switch":
   en: "nix-darwin on macOS must be upgraded via darwin-rebuild switch"
   lt: "nix-darwin macOS turi būti atnaujintas per darwin-rebuild perjungiklį"
@@ -897,6 +995,7 @@ _version: 2
   zh_TW: "nix-darwin 在 macOS 上必須使用 darwin-rebuild 更新"
   de: "nix-darwin auf macOS muss über darwin-rebuild switch aktualisiert werden"
   ko: "macOS의 nix-darwin은 darwin-rebuild switch로 업그레이드해야 합니다"
+  ar: "يجب ترقية nix-darwin على macOS عبر darwin-rebuild switch"
 "`nix upgrade-nix` can only be used on macOS or non-NixOS Linux":
   en: "`nix upgrade-nix` can only be used on macOS or non-NixOS Linux"
   lt: "`nix upgrade-nix` gali būti naudojamas tik macOS arba Linux, kuris nėra NixOS"
@@ -906,6 +1005,7 @@ _version: 2
   zh_TW: "`nix upgrade-nix` 僅能在 macOS 或非 NixOS 的 Linux 上使用"
   de: "`nix upgrade-nix` kann nur auf macOS oder nicht-NixOS-Linux verwendet werden"
   ko: "`nix upgrade-nix`는 macOS 또는 NixOS가 아닌 Linux에서만 사용할 수 있습니다"
+  ar: "لا يمكن استخدام `nix upgrade-nix` إلا على macOS أو Linux غير NixOS"
 "`nix upgrade-nix` cannot be run when Nix is installed in a profile":
   en: "`nix upgrade-nix` cannot be run when Nix is installed in a profile"
   lt: "`nix upgrade-nix` negali būti paleistas, kai Nix įdiegtas vartotojo aplinkoje"
@@ -915,6 +1015,7 @@ _version: 2
   zh_TW: "`nix upgrade-nix` 無法在已安裝 Nix 使用者環境的系統上使用"
   de: "`nix upgrade-nix` kann nicht ausgeführt werden, wenn Nix in einem Profil installiert ist"
   ko: "Nix가 프로필에 설치된 경우 `nix upgrade-nix`를 실행할 수 없습니다"
+  ar: "لا يمكن تشغيل `nix upgrade-nix` عندما يكون Nix مثبّتًا في ملف تعريف"
 "Nix (self-upgrade)":
   en: "Nix (self-upgrade)"
   lt: "Nix (savarankiškas atnaujinimas)"
@@ -924,6 +1025,7 @@ _version: 2
   zh_TW: "Nix（自行更新）"
   de: "Nix (Selbst-Aktualisierung)"
   ko: "Nix (자체 업그레이드)"
+  ar: "Nix (ترقية ذاتية)"
 "Pyenv is installed, but $PYENV_ROOT is not set correctly":
   en: "Pyenv is installed, but $PYENV_ROOT is not set correctly"
   lt: "Pyenv įdiegtas, tačiau $PYENV_ROOT nustatymas neteisingas"
@@ -933,6 +1035,7 @@ _version: 2
   zh_TW: "已安裝 Pyenv 但尚未正確設定 $PYENV_ROOT"
   de: "Pyenv ist installiert, aber $PYENV_ROOT ist nicht korrekt gesetzt"
   ko: "Pyenv가 설치되어 있지만 $PYENV_ROOT가 올바르게 설정되지 않았습니다"
+  ar: "Pyenv مثبّت، لكن $PYENV_ROOT غير مضبوط بشكل صحيح"
 "pyenv is not a git repository":
   en: "pyenv is not a git repository"
   lt: "pyenv nėra git saugykla"
@@ -942,6 +1045,7 @@ _version: 2
   zh_TW: "pyenv 不是 git 來源"
   de: "pyenv ist kein Git-Repository"
   ko: "pyenv가 git 저장소가 아닙니다"
+  ar: "pyenv ليس مستودع git"
 "Bun Packages":
   en: "Bun Packages"
   lt: "Bun paketai"
@@ -951,6 +1055,7 @@ _version: 2
   zh_TW: "Bun 套件"
   de: "Bun-Pakete"
   ko: "Bun 패키지"
+  ar: "حزم Bun"
 "WSL not installed":
   en: "WSL not installed"
   lt: "WSL nėra įdiegtas"
@@ -960,6 +1065,7 @@ _version: 2
   zh_TW: "未安裝 WSL"
   de: "WSL nicht installiert"
   ko: "WSL이 설치되어 있지 않습니다"
+  ar: "WSL غير مثبّت"
 "Update WSL":
   en: "Update WSL"
   lt: "Atnaujinti WSL"
@@ -969,6 +1075,7 @@ _version: 2
   zh_TW: "更新 WSL"
   de: "WSL aktualisieren"
   ko: "WSL 업데이트"
+  ar: "تحديث WSL"
 "Could not find Topgrade installed in WSL":
   en: "Could not find Topgrade installed in WSL"
   lt: "Nepavyko rasti Topgrade įdiegto WSL aplinkoje"
@@ -978,6 +1085,7 @@ _version: 2
   zh_TW: "尚未在 WSL 內安裝 Topgrade"
   de: "Konnte Topgrade nicht in WSL finden"
   ko: "WSL에 설치된 Topgrade를 찾을 수 없습니다"
+  ar: "تعذّر العثور على Topgrade مثبّتًا في WSL"
 "The PSWindowsUpdate PowerShell module isn't installed so Topgrade can't run Windows Update.\nInstall PSWindowsUpdate by running `Install-Module PSWindowsUpdate` in PowerShell.":
   en: "The PSWindowsUpdate PowerShell module isn't installed so Topgrade can't run Windows Update.\nInstall PSWindowsUpdate by running `Install-Module PSWindowsUpdate` in PowerShell."
   lt: "PowerShell modulis PSWindowsUpdate nėra įdiegtas, todėl Topgrade negali paleisti „Windows Update“.\nĮdiekite PSWindowsUpdate paleisdami `Install-Module PSWindowsUpdate` PowerShell aplinkoje."
@@ -987,6 +1095,7 @@ _version: 2
   zh_TW: "PowerShell 模組 PSWindowsUpdate 未安裝，因此 Topgrade 無法執行 Windows 更新。\n請在 PowerShell 中執行 `Install-Module PSWindowsUpdate` 來安裝 PSWindowsUpdate。"
   de: "Das PowerShell-Modul PSWindowsUpdate ist nicht installiert, daher kann Topgrade Windows Update nicht ausführen.\nInstallieren Sie PSWindowsUpdate, indem Sie `Install-Module PSWindowsUpdate` in PowerShell ausführen."
   ko: "PSWindowsUpdate PowerShell 모듈이 설치되어 있지 않아 Topgrade가 Windows Update를 실행할 수 없습니다.\nPowerShell에서 `Install-Module PSWindowsUpdate`를 실행하여 PSWindowsUpdate를 설치하세요."
+  ar: "وحدة PSWindowsUpdate في PowerShell غير مثبّتة، لذا لا يمكن لـ Topgrade تشغيل Windows Update.\\nثبّت PSWindowsUpdate بتشغيل `Install-Module PSWindowsUpdate` في PowerShell."
 "PSWindowsUpdate is not installed":
   en: "PSWindowsUpdate is not installed"
   lt: "PSWindowsUpdate nėra įdiegtas"
@@ -996,6 +1105,7 @@ _version: 2
   zh_TW: "未安裝 PSWindowsUpdate"
   de: "PSWindowsUpdate ist nicht installiert"
   ko: "PSWindowsUpdate가 설치되어 있지 않습니다"
+  ar: "PSWindowsUpdate غير مثبّت"
 "Connecting to {hostname}...":
   en: "Connecting to %{hostname}..."
   lt: "Jungiamasi prie %{hostname}..."
@@ -1005,6 +1115,7 @@ _version: 2
   zh_TW: "正在連接 %{hostname}..."
   de: "Verbinde mit %{hostname}..."
   ko: "%{hostname}에 연결하는 중..."
+  ar: "جارٍ الاتصال بـ %{hostname}..."
 "Skipping powered off box {vagrant_box}":
   en: "Skipping powered off box %{vagrant_box}"
   lt: "Praleidžiama išjungta dėžutė %{vagrant_box}"
@@ -1014,6 +1125,7 @@ _version: 2
   zh_TW: "正在略過已關機的盒子 %{vagrant_box}"
   de: "Überspringe ausgeschaltete Box %{vagrant_box}"
   ko: "전원이 꺼진 박스 %{vagrant_box}을(를) 건너뜁니다"
+  ar: "تخطي الصندوق المطفأ %{vagrant_box}"
 "`{repo_tag}` for `{platform}`":
   en: "`%{repo_tag}` for `%{platform}`"
   lt: "`%{repo_tag}` skirtas `%{platform}`"
@@ -1023,6 +1135,7 @@ _version: 2
   zh_TW: "`%{repo_tag}` 給 `%{platform}`"
   de: "`%{repo_tag}` für `%{platform}`"
   ko: "`%{platform}`용 `%{repo_tag}`"
+  ar: "`%{repo_tag}` لـ `%{platform}`"
 "Containers":
   en: "Containers"
   lt: "Konteineriai"
@@ -1032,6 +1145,7 @@ _version: 2
   zh_TW: "容器"
   de: "Container"
   ko: "컨테이너"
+  ar: "الحاويات"
 "Emacs directory does not exist":
   en: "Emacs directory does not exist"
   lt: "Emacs katalogas neegzistuoja"
@@ -1041,6 +1155,7 @@ _version: 2
   zh_TW: "找不到 Emacs 資料夾"
   de: "Emacs-Verzeichnis existiert nicht"
   ko: "Emacs 디렉터리가 존재하지 않습니다"
+  ar: "مجلد Emacs غير موجود"
 "Error getting the Composer directory: {error}":
   en: "Error getting the Composer directory: %{error}"
   lt: "Klaida gaunant Composer katalogą: %{error}"
@@ -1050,6 +1165,7 @@ _version: 2
   zh_TW: "無法取得 Composer 資料夾：%{error}"
   de: "Fehler beim Abrufen des Composer-Verzeichnisses: %{error}"
   ko: "Composer 디렉터리를 가져오는 중 오류 발생: %{error}"
+  ar: "خطأ في الحصول على مجلد Composer: %{error}"
 "Composer directory {composer_home} isn't a descendant of the user's home directory":
   en: "Composer directory %{composer_home} isn't a descendant of the user's home directory"
   lt: "Composer katalogas %{composer_home} nėra vartotojo namų katalogo palikuonis"
@@ -1059,6 +1175,7 @@ _version: 2
   zh_TW: "Composer 資料夾 %{composer_home} 不在家目錄下"
   de: "Composer-Verzeichnis %{composer_home} ist kein Unterverzeichnis des Benutzer-Heimatverzeichnisses"
   ko: "Composer 디렉터리 %{composer_home}이(가) 사용자 홈 디렉터리의 하위 경로가 아닙니다"
+  ar: "مجلد Composer %{composer_home} ليس داخل المجلد الرئيسي للمستخدم"
 "Composer":
   en: "Composer"
   lt: "Composer"
@@ -1068,6 +1185,7 @@ _version: 2
   zh_TW: "Composer"
   de: "Composer"
   ko: "Composer"
+  ar: "Composer"
 "Error running `dotnet tool list`. This is expected when a dotnet runtime is installed but no SDK.":
   en: "Error running `dotnet tool list`. This is expected when a dotnet runtime is installed but no SDK."
   lt: "Klaida vykdant `dotnet tool list`. Tai tikėtina, kai įdiegtas dotnet vykdymo aplinkas, bet nėra SDK."
@@ -1077,6 +1195,7 @@ _version: 2
   zh_TW: "執行 `dotnet tool list` 失敗。已安裝 dotnet 執行環境但未安裝 SDK"
   de: "Fehler bei der Ausführung von `dotnet tool list`. Dies ist zu erwarten, wenn eine dotnet-Laufzeit, aber kein SDK installiert ist."
   ko: "`dotnet tool list` 실행 중 오류가 발생했습니다. dotnet 런타임만 설치되어 있고 SDK가 없는 경우 정상적인 동작입니다."
+  ar: "خطأ في تشغيل `dotnet tool list`. هذا متوقع عند تثبيت بيئة تشغيل dotnet دون SDK."
 "No dotnet global tools installed":
   en: "No dotnet global tools installed"
   lt: "Nėra įdiegtų dotnet globalių įrankių."
@@ -1086,6 +1205,7 @@ _version: 2
   zh_TW: "尚未安裝全域 dotnet 工具"
   de: "Keine globalen dotnet-Tools installiert"
   ko: "설치된 dotnet 전역 도구가 없습니다"
+  ar: "لا توجد أدوات dotnet عامة مثبّتة"
 "Racket Package Manager":
   en: "Racket Package Manager"
   lt: "Racket paketų tvarkyklė"
@@ -1095,6 +1215,7 @@ _version: 2
   zh_TW: "Racket 套件管理員"
   de: "Racket Paketmanager"
   ko: "Racket 패키지 관리자"
+  ar: "مدير حزم Racket"
 "GH failed":
   en: "GH failed"
   lt: "GH nepavyko"
@@ -1104,6 +1225,7 @@ _version: 2
   zh_TW: "GH 失敗"
   de: "GH fehlgeschlagen"
   ko: "GH 실패"
+  ar: "فشل GH"
 "GitHub CLI Extensions":
   en: "GitHub CLI Extensions"
   lt: "GitHub CLI plėtiniai"
@@ -1113,6 +1235,7 @@ _version: 2
   zh_TW: "GitHub CLI 擴充功能"
   de: "GitHub CLI-Erweiterungen"
   ko: "GitHub CLI 확장"
+  ar: "إضافات GitHub CLI"
 "Julia Packages":
   en: "Julia Packages"
   lt: "Julia paketai"
@@ -1122,6 +1245,7 @@ _version: 2
   zh_TW: "Julia 套件"
   de: "Julia-Pakete"
   ko: "Julia 패키지"
+  ar: "حزم Julia"
 "Update ClamAV Database (FreshClam)":
   en: "Update ClamAV Database (FreshClam)"
   lt: "Atnaujinti ClamAV duomenų bazę (FreshClam)"
@@ -1131,6 +1255,7 @@ _version: 2
   zh_TW: "更新 ClamAV 資料庫（FreshClam）"
   de: "ClamAV-Datenbank aktualisieren (FreshClam)"
   ko: "ClamAV 데이터베이스 업데이트 (FreshClam)"
+  ar: "تحديث قاعدة بيانات ClamAV (FreshClam)"
 "Path {pattern} did not contain any git repositories":
   en: "Path %{pattern} did not contain any git repositories"
   lt: "Kelias %{pattern} neturi jokių git saugyklų"
@@ -1140,6 +1265,7 @@ _version: 2
   zh_TW: "路徑 %{pattern} 中沒有任何 git 來源"
   de: "Pfad %{pattern} enthielt keine Git-Repositories"
   ko: "경로 %{pattern}에 git 저장소가 없습니다"
+  ar: "المسار %{pattern} لا يحتوي على أي مستودعات git"
 "No repositories to pull":
   en: "No repositories to pull"
   lt: "Nėra saugyklų, kurias traukti"
@@ -1149,6 +1275,7 @@ _version: 2
   zh_TW: "沒有來源可以拉取"
   de: "Keine Repositories zum Abrufen"
   ko: "풀(pull)할 저장소가 없습니다"
+  ar: "لا مستودعات للسحب منها"
 "Git repositories":
   en: "Git repositories"
   lt: "Git saugyklos"
@@ -1158,6 +1285,7 @@ _version: 2
   zh_TW: "Git 來源"
   de: "Git-Repositories"
   ko: "Git 저장소"
+  ar: "مستودعات Git"
 "Would pull {repo}":
   en: "Would pull %{repo}"
   lt: "Trauktų %{repo}"
@@ -1167,6 +1295,7 @@ _version: 2
   zh_TW: "拉取 %{repo}"
   de: "Würde %{repo} abrufen"
   ko: "%{repo}을(를) 풀(pull)할 예정입니다"
+  ar: "سيسحب %{repo}"
 "Would fetch {repo}":
   en: "Would fetch %{repo}"
   lt: "Gautų %{repo}"
@@ -1176,6 +1305,7 @@ _version: 2
   zh_TW: "獲取 %{repo}"
   de: "Würde %{repo} abrufen"
   ko: "%{repo}을(를) 페치(fetch)할 예정입니다"
+  ar: "سوف يجلب %{repo}"
 "No Neovim config found":
   en: "No Neovim config found"
   lt: "Neovim konfigūracija nerasta"
@@ -1185,6 +1315,7 @@ _version: 2
   zh_TW: "未找到 Neovim 設定"
   de: "Keine Neovim-Konfiguration gefunden"
   ko: "Neovim 설정을 찾을 수 없습니다"
+  ar: "لم يُعثر على إعدادات Neovim"
 "Node Package Manager":
   en: "Node Package Manager"
   lt: "Node paketų tvarkyklė (npm)"
@@ -1194,6 +1325,7 @@ _version: 2
   zh_TW: "Node Package Manager（npm）"
   de: "Node Package Manager (npm)"
   ko: "Node 패키지 관리자"
+  ar: "مدير حزم Node"
 "Performant Node Package Manager":
   en: "Performant Node Package Manager"
   lt: "Efektyvi Node paketų tvarkyklė (pnpm)"
@@ -1203,6 +1335,7 @@ _version: 2
   zh_TW: "Performant Node Package Manager（pnpm）"
   de: "Performanter Node Package Manager (pnpm)"
   ko: "Performant Node 패키지 관리자"
+  ar: "مدير حزم Node عالي الأداء"
 "Yarn Package Manager":
   en: "Yarn Package Manager"
   lt: "Yarn paketų tvarkyklė"
@@ -1212,6 +1345,7 @@ _version: 2
   zh_TW: "Yarn 套件管理員"
   de: "Yarn Package Manager"
   ko: "Yarn 패키지 관리자"
+  ar: "مدير حزم Yarn"
 "Deno installed outside of .deno directory":
   en: "Deno installed outside of .deno directory"
   lt: "Deno įdiegtas ne .deno kataloge"
@@ -1221,6 +1355,7 @@ _version: 2
   zh_TW: "Deno 安裝在 .deno 資料夾外"
   de: "Deno außerhalb des .deno-Verzeichnisses installiert"
   ko: "Deno가 .deno 디렉터리 밖에 설치되어 있습니다"
+  ar: "Deno مثبّت خارج مجلد .deno"
 "The Ultimate vimrc":
   en: "The Ultimate vimrc"
   lt: "Geriausias vimrc (The Ultimate vimrc)"
@@ -1230,6 +1365,7 @@ _version: 2
   zh_TW: "終極 vimrc（The Ultimate vimrc）"
   de: "Das ultimative vimrc"
   ko: "The Ultimate vimrc"
+  ar: "The Ultimate vimrc"
 "vim binary might actually be nvim":
   en: "vim binary might actually be nvim"
   lt: "vim vykdomasis failas gali būti iš tikrųjų nvim"
@@ -1239,6 +1375,7 @@ _version: 2
   zh_TW: "vim 執行檔可能為 nvim"
   de: "vim-Binärdatei könnte tatsächlich nvim sein"
   ko: "vim 실행 파일이 실제로는 nvim일 수 있습니다"
+  ar: "قد يكون ملف vim التنفيذي هو nvim في الواقع"
 "Command `toolbox` probably points to openSUSE's toolbox":
   en: "Command `toolbox` probably points to openSUSE's toolbox"
   lt: "Komanda `toolbox` greičiausiai nurodo į openSUSE toolbox"
@@ -1248,6 +1385,7 @@ _version: 2
   zh_TW: "命令 `toolbox` 可能指向 openSUSE 的 toolbox"
   de: "Der Befehl `toolbox` verweist wahrscheinlich auf die openSUSE-toolbox"
   ko: "`toolbox` 명령은 openSUSE의 toolbox를 가리키는 것 같습니다"
+  ar: "الأمر `toolbox` يشير على الأرجح إلى toolbox من openSUSE"
 "`{process}` failed: {exit_status}":
   en: "`%{process}` failed: %{exit_status}"
   lt: "`%{process}` nepavyko: %{exit_status}"
@@ -1257,6 +1395,7 @@ _version: 2
   zh_TW: "`%{process}` 失敗：%{exit_status}"
   de: "`%{process}` fehlgeschlagen: %{exit_status}"
   ko: "`%{process}` 실패: %{exit_status}"
+  ar: "فشل `%{process}`: %{exit_status}"
 "`{process}` failed: {exit_status} with {output}":
   en: "`%{process}` failed: %{exit_status} with %{output}"
   lt: "`%{process}` nepavyko: %{exit_status} su %{output}"
@@ -1266,6 +1405,7 @@ _version: 2
   zh_TW: "`%{process}` 失敗：%{exit_status} 伴隨 %{output}"
   de: "`%{process}` fehlgeschlagen: %{exit_status} mit %{output}"
   ko: "`%{process}` 실패: %{exit_status}, 출력: %{output}"
+  ar: "فشل `%{process}`: %{exit_status} مع %{output}"
 "Unknown Linux Distribution":
   en: "Unknown Linux Distribution"
   lt: "Nežinoma Linux distribucija"
@@ -1275,6 +1415,7 @@ _version: 2
   zh_TW: "未知 Linux 發行版"
   de: "Unbekannte Linux-Distribution"
   ko: "알 수 없는 Linux 배포판"
+  ar: "توزيعة Linux غير معروفة"
 'File "/etc/os-release" does not exist or is empty':
   en: 'File "/etc/os-release" does not exist or is empty'
   lt: 'Failas "/etc/os-release" neegzistuoja arba yra tuščias'
@@ -1284,6 +1425,7 @@ _version: 2
   zh_TW: '「/etc/os-release」不存在或為空'
   de: 'Datei "/etc/os-release" existiert nicht oder ist leer'
   ko: "파일 \"/etc/os-release\"가 없거나 비어 있습니다"
+  ar: "الملف \"/etc/os-release\" غير موجود أو فارغ"
 "Failed getting the system package manager":
   en: "Failed getting the system package manager"
   lt: "Nepavyko gauti sistemos paketų tvarkyklės"
@@ -1293,6 +1435,7 @@ _version: 2
   zh_TW: "偵測系統套件管理員失敗"
   de: "Fehler beim Abrufen des System-Paketmanagers"
   ko: "시스템 패키지 관리자 가져오기에 실패했습니다"
+  ar: "تعذّر الحصول على مدير حزم النظام"
 "A step failed":
   en: "A step failed"
   lt: "Vienas žingsnis nepavyko"
@@ -1302,6 +1445,7 @@ _version: 2
   zh_TW: "某步驟執行失敗"
   de: "Ein Schritt ist fehlgeschlagen"
   ko: "일부 단계가 실패했습니다"
+  ar: "فشلت إحدى الخطوات"
 "Dry running":
   en: "Dry running"
   lt: "Bandomasis paleidimas"
@@ -1311,6 +1455,7 @@ _version: 2
   zh_TW: "模擬執行"
   de: "Testlauf"
   ko: "모의 실행"
+  ar: "تشغيل تجريبي"
 
 # Summary texts
 "OK":
@@ -1322,6 +1467,7 @@ _version: 2
   zh_TW: "成功"
   de: "OK"
   ko: "성공"
+  ar: "موافق"
 "FAILED":
   en: "FAILED"
   lt: "NEPAVYKO"
@@ -1331,6 +1477,7 @@ _version: 2
   zh_TW: "失敗"
   de: "FEHLGESCHLAGEN"
   ko: "실패"
+  ar: "فشل"
 "IGNORED":
   en: "IGNORED"
   lt: "Nepaisyta"
@@ -1340,6 +1487,7 @@ _version: 2
   zh_TW: "忽略"
   de: "IGNORIERT"
   ko: "무시됨"
+  ar: "تم التجاهل"
 "SKIPPED":
   en: "SKIPPED"
   lt: "Praleista"
@@ -1349,6 +1497,7 @@ _version: 2
   zh_TW: "略過"
   de: "ÜBERSPRUNGEN"
   ko: "건너뜀"
+  ar: "تم التخطي"
 
 # 'Y' and 'N' have to stay the same characters. Eg for German the translation
 # would look sth like "(Y) Ja / (N) Nein"
@@ -1361,6 +1510,7 @@ _version: 2
   zh_TW: "(Y)是/(N)否"
   de: "(Y) Ja / (N) Nein"
   ko: "(Y)예/(N)아니오"
+  ar: "(Y) نعم/(N) لا"
 
 # 'y', 'N', 's', 'q' have to stay the same throughout all translations.
 # Eg German would look like "(y) Wiederholen / (N) Nein / (s) Konsole / (q) Beenden"
@@ -1373,6 +1523,7 @@ _version: 2
   zh_TW: "再試一次？ (y)是/(N)否/(s)Shell/(q)退出"
   de: "Wiederholen? (y) Ja / (n) Nein / (s) Shell / (q) Beenden"
   ko: "다시 시도할까요? (y)예/(N)아니오/(s)셸/(q)종료"
+  ar: "إعادة المحاولة؟ (y) نعم/(N) لا/(s) صدفة/(q) خروج"
 
 # 'R', 'P', 'S', 'Q' have to stay the same throughout all translations. Eg German would look like "\n(R) Neustarten\n(P) Herunterfahren\n(S) Konsole\n(Q) Beenden"
 "\n(R)eboot\n(P)oweroff\n(S)hell\n(Q)uit":
@@ -1384,6 +1535,7 @@ _version: 2
   zh_TW: "\n(R)重新啟動\n(P)關機\n(S)shell\n(Q)退出"
   de: "\n(R) Neustarten\n(P) Herunterfahren\n(S)hell\n(Q) Beenden"
   ko: "\n(R)재부팅\n(P)전원 끄기\n(S)셸\n(Q)종료"
+  ar: "\\n(R) إعادة التشغيل\\n(P) إيقاف التشغيل\\n(S) صدفة\\n(Q) خروج"
 
 "Continue?":
   en: "Continue?"
@@ -1394,6 +1546,7 @@ _version: 2
   zh_TW: "繼續？"
   de: "Fortfahren?"
   ko: "계속하시겠습니까?"
+  ar: "هل تريد المتابعة؟"
 
 "Topgrade should not be run as root, it will run commands with sudo or equivalent where needed.":
   en: "Topgrade should not be run as root, it will run commands with sudo or equivalent where needed."
@@ -1404,6 +1557,7 @@ _version: 2
   zh_TW: "Topgrade 不應以 root 身份執行，它會在需要時使用 sudo 或等效工具執行命令。"
   de: "Topgrade sollte nicht als Root ausgeführt werden, es führt Befehle mit sudo oder einem Äquivalent aus, wenn erforderlich."
   ko: "Topgrade는 root로 실행하면 안 됩니다. 필요한 경우 sudo 또는 이에 준하는 방법으로 명령을 실행합니다."
+  ar: "لا ينبغي تشغيل Topgrade بصلاحيات root، فهو سيشغّل الأوامر عبر sudo أو ما يعادله عند الحاجة."
 "Could not find sudo":
   en: "Could not find sudo"
   lt: "Nepavyko rasti sudo"
@@ -1413,6 +1567,7 @@ _version: 2
   zh_TW: "找不到 sudo"
   de: "Konnte sudo nicht finden"
   ko: "sudo를 찾을 수 없습니다"
+  ar: "تعذّر العثور على sudo"
 "Skipping step, sudo is required":
   en: "Skipping step, sudo is required"
   lt: "Žingsnis praleidžiamas, reikalingas sudo"
@@ -1422,6 +1577,7 @@ _version: 2
   zh_TW: "跳過步驟，需要 sudo"
   de: "Schritt wird übersprungen, sudo ist erforderlich"
   ko: "sudo가 필요하여 이 단계를 건너뜁니다"
+  ar: "تخطي الخطوة، فـ sudo مطلوب"
 "\nSome steps were skipped as sudo or equivalent could not be found.":
   en: "\nSome steps were skipped as sudo or equivalent could not be found."
   lt: "\nKai kurie veiksmai buvo praleisti, nes nepavyko rasti sudo ar atitikmens."
@@ -1431,6 +1587,7 @@ _version: 2
   zh_TW: "\n某些步驟因為找不到 sudo 或同等的工具而被跳過。"
   de: "\nEinige Schritte wurden übersprungen, da sudo oder ein Äquivalent nicht gefunden wurde."
   ko: "\nsudo 또는 이에 준하는 도구를 찾을 수 없어 일부 단계를 건너뛰었습니다."
+  ar: "\\nتم تخطي بعض الخطوات لعدم العثور على sudo أو ما يعادله."
 "Install one of `sudo`, `doas`, `pkexec`, `run0` or `please` to run these steps.":
   en: "Install one of `sudo`, `doas`, `pkexec`, `run0` or `please` to run these steps."
   lt: "Įdiekite vieną iš `sudo`, `doas`, `pkexec`, `run0` arba `please`, kad vykdytumėte šiuos veiksmus."
@@ -1440,6 +1597,7 @@ _version: 2
   zh_TW: "請安裝 `sudo`、`doas`、`pkexec`、`run0` 或 `please` 以執行這些步驟。"
   de: "Installieren Sie `sudo`, `doas`, `pkexec`, `run0` oder `please`, um diese Schritte auszuführen."
   ko: "이 단계를 실행하려면 `sudo`, `doas`, `pkexec`, `run0`, `please` 중 하나를 설치하세요."
+  ar: "ثبّت أحد البرامج `sudo` أو `doas` أو `pkexec` أو `run0` أو `please` لتشغيل هذه الخطوات."
 "Install gsudo to run these steps.":
   en: "Install gsudo to run these steps."
   lt: "Įdiekite gsudo, kad vykdytumėte šiuos veiksmus."
@@ -1449,6 +1607,7 @@ _version: 2
   zh_TW: "請安裝 gsudo 來執行這些步驟。"
   de: "Installieren Sie gsudo, um diese Schritte auszuführen."
   ko: "이 단계를 실행하려면 gsudo를 설치하세요."
+  ar: "ثبّت gsudo لتشغيل هذه الخطوات."
 "Install gsudo or enable Windows Sudo to run these steps.\nFor Windows Sudo, the default 'In a new window' mode is not supported as it prevents Topgrade from waiting for commands to finish. Please configure it to use 'Inline' mode instead.\nGo to https://go.microsoft.com/fwlink/?linkid=2257346 to learn more.":
   en: "Install gsudo or enable Windows Sudo to run these steps.\nFor Windows Sudo, the default 'In a new window' mode is not supported as it prevents Topgrade from waiting for commands to finish. Please configure it to use 'Inline' mode instead.\nGo to https://go.microsoft.com/fwlink/?linkid=2257346 to learn more."
   lt: "Įdiekite gsudo arba įjunkite Windows Sudo, kad vykdytumėte šiuos veiksmus.\nWindows Sudo numatytasis „Naujo lango“ režimas nepalaikomas, nes jis neleidžia Topgrade laukti, kol komandos bus baigtos. Prašome nustatyti „Inline“ režimą.\nDaugiau sužinokite adresu https://go.microsoft.com/fwlink/?linkid=2257346."
@@ -1458,6 +1617,7 @@ _version: 2
   zh_TW: "請安裝 gsudo 或啟用 Windows Sudo 來執行這些步驟。\n在 Windows Sudo 中，預設的「新視窗」模式不受支援，因為它會阻止 Topgrade 等待命令完成。請將其設定為「內嵌」模式。\n了解更多資訊：https://go.microsoft.com/fwlink/?linkid=2257346"
   de: "Installieren Sie gsudo oder aktivieren Sie Windows Sudo, um diese Schritte auszuführen.\nFür Windows Sudo wird der Standardmodus „In einem neuen Fenster“ nicht unterstützt, da er verhindert, dass Topgrade auf den Abschluss der Befehle wartet. Bitte konfigurieren Sie es stattdessen auf „Inline“-Modus.\nMehr erfahren unter https://go.microsoft.com/fwlink/?linkid=2257346."
   ko: "이 단계를 실행하려면 gsudo를 설치하거나 Windows Sudo를 활성화하세요.\nWindows Sudo의 기본값인 '새 창' 모드는 Topgrade가 명령이 끝날 때까지 기다릴 수 없게 만들어 지원되지 않습니다. 대신 '인라인' 모드를 사용하도록 설정하세요.\n자세한 내용은 다음 주소에서 확인하세요: https://go.microsoft.com/fwlink/?linkid=2257346"
+  ar: "ثبّت gsudo أو فعّل Windows Sudo لتشغيل هذه الخطوات.\\nفي Windows Sudo، الوضع الافتراضي 'In a new window' غير مدعوم لأنه يمنع Topgrade من انتظار انتهاء الأوامر. اضبطه على وضع 'Inline' بدلًا من ذلك.\\nزُر https://go.microsoft.com/fwlink/?linkid=2257346 لمزيد من المعلومات."
 "Windows Sudo was found, but it is set to 'In a new window' mode, which prevents Topgrade from waiting for commands to finish. Please configure it to use 'Inline' mode instead.\nGo to https://go.microsoft.com/fwlink/?linkid=2257346 to learn more.":
   en: "Windows Sudo was found, but it is set to 'In a new window' mode, which prevents Topgrade from waiting for commands to finish. Please configure it to use 'Inline' mode instead.\nGo to https://go.microsoft.com/fwlink/?linkid=2257346 to learn more."
   lt: "Rastas Windows Sudo, bet jis nustatytas „Naujo lango“ režimu, kuris neleidžia Topgrade laukti, kol bus baigtos komandos. Prašome nustatyti „Inline“ režimą.\nDaugiau sužinokite adresu https://go.microsoft.com/fwlink/?linkid=2257346."
@@ -1467,6 +1627,7 @@ _version: 2
   zh_TW: "偵測到 Windows Sudo，但它被設定為「新視窗」模式，這會阻止 Topgrade 等待命令完成。請將其設定為「內嵌」模式。\n了解更多資訊：https://go.microsoft.com/fwlink/?linkid=2257346"
   de: "Windows Sudo wurde gefunden, aber es ist auf den Modus „In einem neuen Fenster“ eingestellt, wodurch Topgrade nicht auf den Abschluss der Befehle warten kann. Bitte konfigurieren Sie es stattdessen auf den „Inline“-Modus.\nMehr erfahren unter https://go.microsoft.com/fwlink/?linkid=2257346."
   ko: "Windows Sudo가 발견되었지만 '새 창' 모드로 설정되어 있어 Topgrade가 명령이 끝날 때까지 기다릴 수 없습니다. 대신 '인라인' 모드를 사용하도록 설정하세요.\n자세한 내용은 다음 주소에서 확인하세요: https://go.microsoft.com/fwlink/?linkid=2257346"
+  ar: "وُجد Windows Sudo لكنه مضبوط على وضع 'In a new window'، وهذا يمنع Topgrade من انتظار انتهاء الأوامر. اضبطه على وضع 'Inline' بدلًا من ذلك.\\nزُر https://go.microsoft.com/fwlink/?linkid=2257346 لمزيد من المعلومات."
 "Cannot find sudo binary":
   en: "Cannot find sudo binary"
   lt: "Nepavyko rasti sudo dvejetainio failo"
@@ -1476,6 +1637,7 @@ _version: 2
   zh_TW: "找不到 sudo 可執行檔"
   de: "Kann die sudo-Binärdatei nicht finden"
   ko: "sudo 실행 파일을 찾을 수 없습니다"
+  ar: "تعذّر العثور على ملف sudo التنفيذي"
 "Found Windows Sudo, but it is disabled":
   en: "Found Windows Sudo, but it is disabled"
   lt: "Rastas Windows Sudo, bet jis išjungtas"
@@ -1485,6 +1647,7 @@ _version: 2
   zh_TW: "偵測到 Windows Sudo，但已被停用"
   de: "Windows Sudo gefunden, aber es ist deaktiviert"
   ko: "Windows Sudo가 발견되었지만 비활성화되어 있습니다"
+  ar: "وُجد Windows Sudo لكنه معطّل"
 "Found Windows Sudo, but it is using 'In a new window' mode":
   en: "Found Windows Sudo, but it is using 'In a new window' mode"
   lt: "Rastas Windows Sudo, bet jis naudoja „Naujo lango“ režimą"
@@ -1494,6 +1657,7 @@ _version: 2
   zh_TW: "偵測到 Windows Sudo，但它正在使用「新視窗」模式"
   de: "Windows Sudo gefunden, aber es verwendet den Modus „In einem neuen Fenster“"
   ko: "Windows Sudo가 발견되었지만 '새 창' 모드를 사용 중입니다"
+  ar: "وُجد Windows Sudo لكنه يستخدم وضع 'In a new window'"
 "{sudo_kind} does not support the {option} option":
   en: "%{sudo_kind} does not support the %{option} option"
   lt: "%{sudo_kind} nepalaiko parinkties %{option}"
@@ -1503,6 +1667,7 @@ _version: 2
   zh_TW: "%{sudo_kind} 不支援 %{option} 選項"
   de: "%{sudo_kind} unterstützt die Option %{option} nicht"
   ko: "%{sudo_kind}은(는) %{option} 옵션을 지원하지 않습니다"
+  ar: "%{sudo_kind} لا يدعم الخيار %{option}"
 "sudo as user '{user}'":
   en: "sudo as user '%{user}'"
   lt: "sudo kaip vartotojas '%{user}'"
@@ -1512,6 +1677,7 @@ _version: 2
   zh_TW: "sudo 作為使用者 '%{user}'"
   de: "sudo als Benutzer '%{user}'"
   ko: "사용자 '%{user}'(으)로 sudo 실행"
+  ar: "sudo كمستخدم '%{user}'"
 "Updating Volta packages...":
   en: "Updating Volta packages..."
   lt: "Atnaujinami Volta paketai..."
@@ -1521,6 +1687,7 @@ _version: 2
   zh_TW: "正在更新 Volta 套件..."
   de: "Aktualisiere Volta-Pakete..."
   ko: "Volta 패키지 업데이트 중..."
+  ar: "جارٍ تحديث حزم Volta..."
 "No packages installed with Volta":
   en: "No packages installed with Volta"
   lt: "Volta paketų nėra įdiegtų."
@@ -1530,6 +1697,7 @@ _version: 2
   zh_TW: "沒有任何 Volta 套件"
   de: "Keine Pakete mit Volta installiert"
   ko: "Volta로 설치된 패키지가 없습니다"
+  ar: "لا حزم مثبّتة عبر Volta"
 "pyenv-update plugin is not installed":
   en: "pyenv-update plugin is not installed"
   lt: "pyenv-update įskiepis nėra įdiegtas"
@@ -1539,6 +1707,7 @@ _version: 2
   zh_TW: "尚未安裝 pyenv-update 擴充功能"
   de: "pyenv-update-Plugin ist nicht installiert"
   ko: "pyenv-update 플러그인이 설치되어 있지 않습니다"
+  ar: "إضافة pyenv-update غير مثبّتة"
 "Respawning...":
   en: "Respawning..."
   lt: "Vėl paleidžiama..."
@@ -1548,6 +1717,7 @@ _version: 2
   zh_TW: "正在重新生成..."
   de: "Neustarten..."
   ko: "다시 실행하는 중..."
+  ar: "جارٍ إعادة التشغيل الذاتي..."
 "Could not find Topgrade in any WSL distribution":
   en: "Could not find Topgrade in any WSL distribution"
   lt: "Nepavyko rasti Topgrade jokioje WSL distribucijoje"
@@ -1557,6 +1727,7 @@ _version: 2
   zh_TW: "無法在任何 WSL 發行版中找到 Topgrade"
   de: "Konnte Topgrade in keiner WSL-Distribution finden"
   ko: "어떤 WSL 배포판에서도 Topgrade를 찾을 수 없습니다"
+  ar: "تعذّر العثور على Topgrade في أي توزيعة WSL"
 "Windows Update":
   en: "Windows Update"
   lt: "Windows atnaujinimas"
@@ -1566,6 +1737,7 @@ _version: 2
   zh_TW: "Windows 更新"
   de: "Windows-Update"
   ko: "Windows Update"
+  ar: "Windows Update"
 "Scanning for updates...":
   en: "Scanning for updates..."
   lt: "Tikrinama atnaujinimų paieška..."
@@ -1575,6 +1747,7 @@ _version: 2
   zh_TW: "正在掃描更新..."
   de: "Suche nach Updates..."
   ko: "업데이트를 검색하는 중..."
+  ar: "جارٍ البحث عن تحديثات..."
 "Success, Microsoft Store apps are being updated in the background":
   en: "Success, Microsoft Store apps are being updated in the background"
   lt: "Sėkminga, Microsoft Store programos atnaujinamos fone"
@@ -1584,6 +1757,7 @@ _version: 2
   zh_TW: "成功，Microsoft Store 應用程式正在後台更新"
   de: "Erfolg, Microsoft Store-Apps werden im Hintergrund aktualisiert"
   ko: "성공, Microsoft Store 앱이 백그라운드에서 업데이트되고 있습니다"
+  ar: "نجح، ويجري تحديث تطبيقات Microsoft Store في الخلفية"
 "No JetBrains Toolbox installation found":
   en: "No JetBrains Toolbox installation found"
   lt: "Nerasta JetBrains Toolbox įdiegimo"
@@ -1593,6 +1767,7 @@ _version: 2
   zh_TW: "找不到 JetBrains Toolbox 安裝"
   de: "Keine JetBrains Toolbox-Installation gefunden"
   ko: "JetBrains Toolbox 설치를 찾을 수 없습니다"
+  ar: "لم يُعثر على تثبيت JetBrains Toolbox"
 "Unsupported operating system {os}":
   en: "Unsupported operating system %{os}"
   lt: "Nepalaikoma operacinė sistema %{os}"
@@ -1602,6 +1777,7 @@ _version: 2
   zh_TW: "不支援的作業系統 %{os}"
   de: "Nicht unterstütztes Betriebssystem %{os}"
   ko: "지원되지 않는 운영 체제입니다: %{os}"
+  ar: "نظام تشغيل غير مدعوم %{os}"
 "jetbrains-toolbox-updater encountered an unexpected error during finding:":
   en: "jetbrains-toolbox-updater encountered an unexpected error during finding:"
   lt: "jetbrains-toolbox-updater susidūrė su netikėta klaida ieškant:"
@@ -1611,6 +1787,7 @@ _version: 2
   zh_TW: "jetbrains-toolbox-updater 在尋找過程中遇到意外錯誤："
   de: "jetbrains-toolbox-updater ist auf einen unerwarteten Fehler bei der Suche gestoßen:"
   ko: "jetbrains-toolbox-updater가 검색 중 예기치 않은 오류를 만났습니다:"
+  ar: "واجه jetbrains-toolbox-updater خطأ غير متوقع أثناء البحث:"
 "jetbrains-toolbox-updater encountered an unexpected error during updating:":
   en: "jetbrains-toolbox-updater encountered an unexpected error during updating:"
   lt: "jetbrains-toolbox-updater susidūrė su netikėta klaida atnaujinant:"
@@ -1620,6 +1797,7 @@ _version: 2
   zh_TW: "jetbrains-toolbox-updater 在更新過程中遇到意外錯誤："
   de: "jetbrains-toolbox-updater ist auf einen unerwarteten Fehler während der Aktualisierung gestoßen:"
   ko: "jetbrains-toolbox-updater가 업데이트 중 예기치 않은 오류를 만났습니다:"
+  ar: "واجه jetbrains-toolbox-updater خطأ غير متوقع أثناء التحديث:"
 "<output from `deb-get clean` omitted>":
   en: "<output from `deb-get clean` omitted>"
   lt: "<išvestis iš `deb-get clean` praleista>"
@@ -1629,6 +1807,7 @@ _version: 2
   zh_TW: "<省略了 `deb-get clean` 的輸出>"
   de: "<Ausgabe von `deb-get clean` ausgelassen>"
   ko: "<`deb-get clean`의 출력 생략>"
+  ar: "<تم حذف مخرجات `deb-get clean`>"
 "linux.nix_handler = \"{value}\", but {resulting_tool} is not available":
   en: "linux.nix_handler = \"%{value}\", but %{resulting_tool} is not available"
   lt: "linux.nix_handler = \"%{value}\", bet %{resulting_tool} nėra pasiekiamas"
@@ -1638,6 +1817,7 @@ _version: 2
   zh_TW: "linux.nix_handler = \"%{value}\"，但 %{resulting_tool} 不可用"
   de: "linux.nix_handler = \"%{value}\", aber %{resulting_tool} ist nicht verfügbar"
   ko: "linux.nix_handler = \"%{value}\"이지만 %{resulting_tool}을(를) 사용할 수 없습니다"
+  ar: "linux.nix_handler = \"%{value}\"، لكن %{resulting_tool} غير متاح"
 "{step}: linux.nix_handler = \"nh\", but neither $NH_FLAKE nor ${specific_var} were set":
   en: "%{step}: linux.nix_handler = \"nh\", but neither $NH_FLAKE nor $%{specific_var} were set"
   lt: "%{step}: linux.nix_handler = \"nh\", tačiau nebuvo nustatyti nei $NH_FLAKE, nei $%{specific_var}"
@@ -1647,6 +1827,7 @@ _version: 2
   zh_TW: "%{step}：linux.nix_handler = \"nh\"，但未設定 $NH_FLAKE 與 $%{specific_var}"
   de: "%{step}: linux.nix_handler = \"nh\", aber weder $NH_FLAKE noch $%{specific_var} wurden gesetzt"
   ko: "%{step}: linux.nix_handler = \"nh\"이지만 $NH_FLAKE도 $%{specific_var}도 설정되지 않았습니다"
+  ar: "%{step}: linux.nix_handler = \"nh\"، لكن لم يُضبط $NH_FLAKE ولا ${specific_var}"
 "`{step}` step is deprecated":
   en: "`%{step}` step is deprecated"
   lt: "`%{step}` žingsnis yra nebenaudojamas"
@@ -1656,6 +1837,7 @@ _version: 2
   zh_TW: "`%{step}` 步驟已棄用"
   de: "Der Schritt `%{step}` ist veraltet"
   ko: "`%{step}` 단계는 더 이상 사용되지 않습니다"
+  ar: "خطوة `%{step}` مهجورة"
 "System Manuals":
   en: "System Manuals"
   lt: "Sistemos Vadovai"
@@ -1665,6 +1847,7 @@ _version: 2
   zh_TW: "系統手冊"
   de: "Systemhandbücher"
   ko: "시스템 매뉴얼"
+  ar: "أدلة النظام"
 "User Manuals":
   en: "User Manuals"
   lt: "Vartotojo Vadovai"
@@ -1674,6 +1857,7 @@ _version: 2
   zh_TW: "使用者手冊"
   de: "Benutzerhandbücher"
   ko: "사용자 매뉴얼"
+  ar: "أدلة المستخدم"
 "man-db isn't enabled":
   en: "man-db isn't enabled"
   lt: "man-db nėra įjungtas"
@@ -1683,6 +1867,7 @@ _version: 2
   zh_TW: "man-db 未啟用"
   de: "man-db ist nicht aktiviert"
   ko: "man-db가 활성화되어 있지 않습니다"
+  ar: "man-db غير مفعّل"
 "Neither `hx` nor `helix` command points to Helix Editor":
   en: "Neither `hx` nor `helix` command points to Helix Editor"
   lt: "Nei `hx`, nei `helix` komanda nenurodo į Helix redaktorių"
@@ -1692,6 +1877,7 @@ _version: 2
   zh_TW: "`hx` 和 `helix` 命令均未指向 Helix 編輯器"
   de: "Weder der Befehl `hx` noch `helix` verweist auf den Helix-Editor"
   ko: "`hx`와 `helix` 명령 모두 Helix Editor를 가리키지 않습니다"
+  ar: "لا الأمر `hx` ولا `helix` يشير إلى Helix Editor"
 "Flatpak {name} is not installed":
   en: "Flatpak %{name} is not installed"
   lt: "Flatpak %{name} nėra įdiegtas"
@@ -1701,6 +1887,7 @@ _version: 2
   zh_TW: "Flatpak %{name} 未安装"
   de: "Flatpak %{name} ist nicht installiert"
   ko: "Flatpak %{name}이(가) 설치되어 있지 않습니다"
+  ar: "Flatpak %{name} غير مثبّت"
 "{editor} is running; skipping obsolete extension cleanup":
   en: "%{editor} is running; skipping obsolete extension cleanup"
   lt: "%{editor} veikia; pasenusių plėtinių valymas praleidžiamas"
@@ -1710,6 +1897,7 @@ _version: 2
   zh_TW: "%{editor} 正在執行；略過清理已淘汰的擴充功能目錄"
   de: "%{editor} wird ausgeführt; Bereinigung veralteter Erweiterungen wird übersprungen"
   ko: "%{editor}이(가) 실행 중이므로 오래된 확장 정리를 건너뜁니다"
+  ar: "%{editor} قيد التشغيل؛ سيتم تخطي تنظيف الإضافات القديمة"
 "Would remove obsolete extension directory: {path}":
   en: "Would remove obsolete extension directory: %{path}"
   lt: "Būtų pašalintas pasenusio plėtinio katalogas: %{path}"
@@ -1719,6 +1907,7 @@ _version: 2
   zh_TW: "將刪除已淘汰的擴充功能目錄：%{path}"
   de: "Veraltetes Erweiterungsverzeichnis würde entfernt: %{path}"
   ko: "오래된 확장 디렉터리를 삭제할 예정입니다: %{path}"
+  ar: "سيزيل مجلد الإضافات القديمة: %{path}"
 "Removed obsolete extension directory: {path}":
   en: "Removed obsolete extension directory: %{path}"
   lt: "Pašalintas pasenusio plėtinio katalogas: %{path}"
@@ -1728,6 +1917,7 @@ _version: 2
   zh_TW: "已刪除已淘汰的擴充功能目錄：%{path}"
   de: "Veraltetes Erweiterungsverzeichnis entfernt: %{path}"
   ko: "오래된 확장 디렉터리를 삭제했습니다: %{path}"
+  ar: "أُزيل مجلد الإضافات القديمة: %{path}"
 "Updates unsupported for the Zed {channel} channel":
   en: "Updates unsupported for the Zed %{channel} channel"
   lt: "Zed %{channel} kanalo atnaujinimai nepalaikomi"
@@ -1737,6 +1927,7 @@ _version: 2
   zh_TW: "不支援更新 Zed %{channel} 通道"
   de: "Updates für den Zed-Kanal %{channel} werden nicht unterstützt"
   ko: "Zed %{channel} 채널은 업데이트를 지원하지 않습니다"
+  ar: "التحديثات غير مدعومة لقناة %{channel} في Zed"
 "The antigravity binary at {path} is the Antigravity 2.0 app, which has no extensions":
   en: "The antigravity binary at %{path} is the Antigravity 2.0 app, which has no extensions"
   lt: "„antigravity“ failas %{path} yra „Antigravity 2.0“ programa, kuri neturi plėtinių"
@@ -1746,6 +1937,7 @@ _version: 2
   zh_TW: "%{path} 處的 antigravity 二進位檔是 Antigravity 2.0 應用程式，它沒有擴充功能"
   de: "Das antigravity-Binary unter %{path} ist die Antigravity 2.0-App, die keine Erweiterungen hat"
   ko: "%{path}의 antigravity 바이너리는 확장 기능이 없는 Antigravity 2.0 앱입니다"
+  ar: "ملف antigravity التنفيذي في %{path} هو تطبيق Antigravity 2.0، ولا توجد له إضافات"
 "DMS cannot update all plugins":
   en: "DMS cannot update all plugins"
   lt: "DMS negali atnaujinti visų papildinių"
@@ -1755,6 +1947,7 @@ _version: 2
   zh_TW: "DMS 無法更新所有外掛"
   de: "DMS kann nicht alle Plugins aktualisieren"
   ko: "DMS가 모든 플러그인을 업데이트할 수 없습니다"
+  ar: "لا يستطيع DMS تحديث كل الإضافات"
 "Authenticate sudo":
   en: "Authenticate sudo"
   lt: "Autentifikuokite sudo"
@@ -1764,6 +1957,7 @@ _version: 2
   zh_TW: "驗證 sudo"
   de: "sudo authentifizieren"
   ko: "sudo 인증"
+  ar: "مصادقة sudo"
 "Running step {step_name}":
   en: "Running step %{step_name}"
   lt: "Vykdomas žingsnis %{step_name}"
@@ -1773,6 +1967,7 @@ _version: 2
   zh_TW: "正在執行步驟 %{step_name}"
   de: "Schritt %{step_name} wird ausgeführt"
   ko: "%{step_name} 단계 실행 중"
+  ar: "جارٍ تشغيل الخطوة %{step_name}"
 "Retry step {step_name}?":
   en: "Retry step %{step_name}?"
   lt: "Kartoti žingsnį %{step_name}?"
@@ -1782,6 +1977,7 @@ _version: 2
   zh_TW: "重試步驟 %{step_name}？"
   de: "Schritt %{step_name} wiederholen?"
   ko: "%{step_name} 단계를 다시 시도하시겠습니까?"
+  ar: "إعادة الخطوة %{step_name}؟"
 "Choose an action":
   en: "Choose an action"
   lt: "Pasirinkite veiksmą"
@@ -1791,6 +1987,7 @@ _version: 2
   zh_TW: "請選擇操作"
   de: "Wählen Sie eine Aktion"
   ko: "작업을 선택하세요"
+  ar: "اختر إجراءً"
 "See terminal for detailed error report":
   en: "See terminal for detailed error report"
   lt: "Išsamią klaidų ataskaitą žr. terminale"
@@ -1800,3 +1997,4 @@ _version: 2
   zh_TW: "詳細錯誤報告請查看終端機"
   de: "Detaillierten Fehlerbericht im Terminal ansehen"
   ko: "자세한 오류 보고서는 터미널을 확인하세요"
+  ar: "راجع الطرفية لتقرير الخطأ المفصل"
