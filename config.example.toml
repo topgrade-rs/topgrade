@@ -363,6 +363,7 @@
 
 [yarn]
 # Run `yarn global upgrade` with `sudo`
+# This option only has an effect on Linux
 # use_sudo = true
 
 
@@ -377,6 +378,7 @@
 
 [viteplus]
 # Use sudo if the Vite+ directory isn't owned by the current user
+# This option only has an effect on Linux
 # use_sudo = true
 
 
