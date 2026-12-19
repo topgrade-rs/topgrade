@@ -1,15 +1,13 @@
 use std::os::windows::fs::FileTypeExt;
 use std::path::Path;
-use std::time::{Duration, SystemTime};
 use std::{env, ffi::OsStr, fs, process::Command};
 
-use color_eyre::eyre::Result;
+use color_eyre::eyre::{Context, Result};
 use etcetera::base_strategy::BaseStrategy;
 use rust_i18n::t;
 use semver::Version;
 use sysinfo::{ProcessRefreshKind, RefreshKind, System, UpdateKind};
 use tracing::debug;
-use walkdir::WalkDir;
 
 use crate::command::CommandExt;
 use crate::config::UpdatesAutoReboot;
@@ -17,7 +15,7 @@ use crate::execution_context::ExecutionContext;
 use crate::step::Step;
 use crate::terminal::{print_separator, print_warning};
 use crate::utils::{require, which};
-use crate::{error::SkipStep, steps::git::RepoStep};
+use crate::{error::SkipStep, output_changed_message, steps::git::RepoStep};
 
 pub fn run_chocolatey(ctx: &ExecutionContext) -> Result<()> {
     let choco = require("choco")?;
@@ -34,13 +32,10 @@ pub fn run_chocolatey(ctx: &ExecutionContext) -> Result<()> {
 
     if ctx.config().cleanup() {
         // `choco cache` was introduced in Chocolatey CLI 2.1.0
-        let version = ctx.execute(&choco).always().arg("--version").output_checked_utf8()?;
-        if version
-            .stdout
-            .trim()
-            .parse::<Version>()
-            .is_ok_and(|version| version >= Version::new(2, 1, 0))
-        {
+        let version_output = ctx.execute(&choco).always().arg("--version").output_checked_utf8()?;
+        let version = Version::parse(version_output.stdout.trim())
+            .wrap_err_with(|| output_changed_message!("choco --version", "Invalid version"))?;
+        if version >= Version::new(2, 1, 0) {
             sudo.execute(ctx, &choco)?.args(["cache", "remove"]).status_checked()?;
         }
     }
@@ -67,7 +62,7 @@ pub fn run_winget(ctx: &ExecutionContext) -> Result<()> {
         args.push("--silent");
     }
 
-    let result = command.args(args).status_checked();
+    command.args(args).status_checked()?;
 
     if ctx.config().cleanup() {
         // Removing the downloads of a WinGet that is installing something else would break that installation
@@ -87,14 +82,14 @@ pub fn run_winget(ctx: &ExecutionContext) -> Result<()> {
                     .is_some_and(|path| path.file_name().is_some_and(is_winget))
         }) {
             print_warning(t!("WinGet is running, skipping the purge of its download cache"));
-            return result;
+            return Ok(());
         }
 
         // WinGet downloads every installer into `WinGet` under the temp directory and leaves it
         // there, even after a successful upgrade.
         let cache = env::temp_dir().join("WinGet");
         if !cache.is_dir() {
-            return result;
+            return Ok(());
         }
 
         if ctx.run_type().dry() {
@@ -105,37 +100,14 @@ pub fn run_winget(ctx: &ExecutionContext) -> Result<()> {
                     path = cache.display()
                 )
             );
-            return result;
+            return Ok(());
         }
-
-        // WinGet reuses the downloads of a failed upgrade for the next attempt, so only what has
-        // been lying around for more than a week is purged in that case.
-        let keep_recent = if result.is_ok() {
-            Duration::ZERO
-        } else {
-            Duration::from_secs(7 * 24 * 60 * 60)
-        };
-        let cutoff = SystemTime::now().checked_sub(keep_recent);
 
         let mut removed = 0;
         let mut failures = Vec::new();
         for entry in fs::read_dir(&cache)? {
             let entry = entry?;
             let path = entry.path();
-
-            // The modification times of directories and links aren't taken into account
-            let mut last_modified: Option<SystemTime> = None;
-            for file in WalkDir::new(&path) {
-                let file = file?;
-                if file.file_type().is_file() {
-                    let modified = file.metadata()?.modified()?;
-                    last_modified = Some(last_modified.map_or(modified, |latest| latest.max(modified)));
-                }
-            }
-            // What was modified recently is kept
-            if cutoff.is_some_and(|cutoff| last_modified.is_some_and(|modified| modified > cutoff)) {
-                continue;
-            }
 
             // The file type of a link isn't the type of its target, so links are removed as links
             // instead of their targets being followed.
@@ -154,22 +126,17 @@ pub fn run_winget(ctx: &ExecutionContext) -> Result<()> {
         }
 
         if removed > 0 {
-            let message = if keep_recent.is_zero() {
+            println!(
+                "{}",
                 t!("Purged the WinGet download cache at {path}", path = cache.display())
-            } else {
-                t!(
-                    "Purged the WinGet download cache at {path}, keeping its recent downloads for the retry",
-                    path = cache.display()
-                )
-            };
-            println!("{message}");
+            );
         }
         for path in failures {
             print_warning(t!("Could not remove {path}", path = path.display()));
         }
     }
 
-    result
+    Ok(())
 }
 
 pub fn run_scoop(ctx: &ExecutionContext) -> Result<()> {
