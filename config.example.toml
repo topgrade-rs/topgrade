@@ -435,6 +435,21 @@
 # (default: false)
 # use_sudo = false
 
+# After pulling, recreate (`compose up -d`) every running Docker Compose project
+# that has a container running an outdated image. Containers not started by
+# Compose are left alone.
+#
+# WARNING: this stops and recreates running containers on the newly pulled
+# images without asking:
+# - Services are briefly down while their containers are recreated.
+# - A new image may contain breaking changes (e.g. a new major version behind a
+#   `latest` tag, a database that migrates its data on start and cannot be
+#   downgraded). Pin image versions in your compose files and keep backups of
+#   their volumes.
+# - Changes made to a compose file since its last `up` are applied as well.
+# (default: false)
+# restart = false
+
 [lensfun]
 # If disabled, Topgrade invokes `lensfun-update-data` without root privilege,
 # then the update will be only available to you. Otherwise, `sudo` is required,

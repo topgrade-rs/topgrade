@@ -1032,6 +1032,15 @@ _version: 2
   zh_TW: "容器"
   de: "Container"
   ko: "컨테이너"
+"Restarting Compose project '{name}'":
+  en: "Restarting Compose project '%{name}'"
+  lt: "Paleidžiamas iš naujo Compose projektas '%{name}'"
+  es: "Reiniciando el proyecto de Compose '%{name}'"
+  fr: "Redémarrage du projet Compose '%{name}'"
+  zh_CN: "正在重启 Compose 项目 '%{name}'"
+  zh_TW: "正在重新啟動 Compose 專案 '%{name}'"
+  de: "Compose-Projekt '%{name}' wird neu gestartet"
+  ko: "Compose 프로젝트 '%{name}' 재시작 중"
 "Emacs directory does not exist":
   en: "Emacs directory does not exist"
   lt: "Emacs katalogas neegzistuoja"
