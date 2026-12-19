@@ -666,6 +666,7 @@ impl Step {
             Shell => {
                 #[cfg(unix)]
                 {
+                    runner.execute(*self, "Oh My Zsh", || zsh::run_oh_my_zsh(ctx))?;
                     runner.execute(*self, "zr", || zsh::run_zr(ctx))?;
                     runner.execute(*self, "antibody", || zsh::run_antibody(ctx))?;
                     runner.execute(*self, "antidote", || zsh::run_antidote(ctx))?;
@@ -675,7 +676,6 @@ impl Step {
                     runner.execute(*self, "zinit", || zsh::run_zinit(ctx))?;
                     runner.execute(*self, "zi", || zsh::run_zi(ctx))?;
                     runner.execute(*self, "zim", || zsh::run_zim(ctx))?;
-                    runner.execute(*self, "Oh My Zsh", || zsh::run_oh_my_zsh(ctx))?;
                     runner.execute(*self, "Oh My Bash", || unix::run_oh_my_bash(ctx))?;
                     runner.execute(*self, "fisher", || unix::run_fisher(ctx))?;
                     runner.execute(*self, "bash-it", || unix::run_bashit(ctx))?;
