@@ -21,7 +21,7 @@ shellexpand = "3.1"
 clap = { version = "4.5", features = ["cargo", "derive"] }
 clap_complete = "4.5"
 clap_mangen = "0.3"
-walkdir = "2.5"
+walkdir = "3.0"
 console = "0.16"
 crossterm = { version = "0.29", default-features = false, features = ["bracketed-paste", "events", "use-dev-tty", "windows"] }
 jiff = "1.0"
