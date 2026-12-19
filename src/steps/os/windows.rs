@@ -109,6 +109,11 @@ pub fn run_winget(ctx: &ExecutionContext) -> Result<()> {
             let entry = entry?;
             let path = entry.path();
 
+            // `cache` holds the package manifests and icons fetched from the sources rather than downloads
+            if entry.file_name().to_string_lossy().eq_ignore_ascii_case("cache") {
+                continue;
+            }
+
             // The file type of a link isn't the type of its target, so links are removed as links
             // instead of their targets being followed.
             let removal = match entry.file_type() {
