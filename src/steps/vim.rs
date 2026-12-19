@@ -145,6 +145,26 @@ pub fn upgrade_neovim(ctx: &ExecutionContext) -> Result<()> {
     print_separator("Neovim");
     upgrade(
         ctx.execute(nvim)
+            .env(
+                "TOPGRADE_MASON_REGISTRY_TIMEOUT",
+                t!("Mason registry update timed out").as_ref(),
+            )
+            .env(
+                "TOPGRADE_MASON_REGISTRY_FAILED",
+                t!("Mason registry update failed").as_ref(),
+            )
+            .env(
+                "TOPGRADE_MASON_PACKAGES_TIMEOUT",
+                t!("Mason package updates timed out").as_ref(),
+            )
+            .env(
+                "TOPGRADE_MASON_PACKAGES_FAILED",
+                t!("Mason package updates failed").as_ref(),
+            )
+            .env(
+                "TOPGRADE_MASON_UPDATING",
+                t!("Updating Mason package {name}", name = "{name}").as_ref(),
+            )
             .args(["-u"])
             .arg(nvimrc)
             .args(["--headless", "-V1", "-nS"])
