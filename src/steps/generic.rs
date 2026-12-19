@@ -2809,8 +2809,15 @@ pub fn run_claude_code_plugins(ctx: &ExecutionContext) -> Result<()> {
         )
     })?;
 
+    let ignored_plugins = ctx.config().claude_code_ignored_plugins();
+
     let mut success = true;
     for plugin in &plugins {
+        if ignored_plugins.contains(&plugin.id) {
+            debug!("Skipping plugin {}: listed in `claude_code.ignored_plugins`", plugin.id);
+            continue;
+        }
+
         // Plugin ids are `<name>@<marketplace>`. A plugin whose marketplace is not configured
         // (e.g. one loaded straight from `~/.claude/skills/`, reported as `@skills-dir`) has
         // nothing to pull from, so `claude plugin update` refuses it.
