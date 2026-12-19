@@ -13,6 +13,8 @@ use tracing::debug;
 
 use crate::command::CommandExt;
 use crate::terminal::{print_info, print_separator};
+#[cfg(target_os = "linux")]
+use crate::utils::which;
 use crate::utils::{PathExt, require};
 use crate::{error::SkipStep, execution_context::ExecutionContext};
 
@@ -43,11 +45,27 @@ impl Display for NPMVariant {
 struct Npm {
     command: PathBuf,
     variant: NPMVariant,
+    /// If set, run the command through this interactive Bash, so it gets the user's shell PATH.
+    bash: Option<PathBuf>,
 }
 
 impl Npm {
     fn new(command: PathBuf, variant: NPMVariant) -> Self {
-        Self { command, variant }
+        Self {
+            command,
+            variant,
+            bash: None,
+        }
+    }
+
+    /// The command line to run inside `bash -ic`, e.g. `'/usr/bin/pnpm' root -g`.
+    fn interactive_bash_line(&self, args: &[&str]) -> String {
+        let mut line = shell_words::quote(&self.command.to_string_lossy()).into_owned();
+        for arg in args {
+            line.push(' ');
+            line.push_str(arg);
+        }
+        line
     }
 
     /// Is the "NPM" version larger than 8.11.0?
@@ -69,11 +87,16 @@ impl Npm {
     #[cfg(target_os = "linux")]
     fn root(&self, ctx: &ExecutionContext) -> Result<PathBuf> {
         let args = ["root", self.global_location_arg(ctx)];
-        ctx.execute(&self.command)
-            .always()
-            .args(args)
-            .output_checked_utf8()
-            .map(|s| PathBuf::from(s.stdout.trim()))
+        let output = if let Some(bash) = &self.bash {
+            ctx.execute(bash)
+                .always()
+                .arg("-ic")
+                .arg(self.interactive_bash_line(&args))
+                .output_checked_utf8()?
+        } else {
+            ctx.execute(&self.command).always().args(args).output_checked_utf8()?
+        };
+        Ok(PathBuf::from(output.stdout.trim()))
     }
 
     fn version(&self, ctx: &ExecutionContext) -> Result<Version> {
@@ -89,8 +112,14 @@ impl Npm {
     fn upgrade(&self, ctx: &ExecutionContext, use_sudo: bool) -> Result<()> {
         let args = ["update", self.global_location_arg(ctx)];
         if use_sudo {
+            // With sudo, this is a system install, so the user's bashrc shouldn't be sourced.
             let sudo = ctx.require_sudo()?;
             sudo.execute(ctx, &self.command)?.args(args).status_checked()?;
+        } else if let Some(bash) = &self.bash {
+            ctx.execute(bash)
+                .arg("-ic")
+                .arg(self.interactive_bash_line(&args))
+                .status_checked()?;
         } else {
             ctx.execute(&self.command).args(args).status_checked()?;
         }
@@ -380,6 +409,11 @@ pub fn run_pnpm_upgrade(ctx: &ExecutionContext) -> Result<()> {
 
     #[cfg(target_os = "linux")]
     {
+        let mut pnpm = pnpm;
+        match which("bash")? {
+            Some(bash) => pnpm.bash = Some(bash),
+            None => debug!("Bash not found, running pnpm directly"),
+        }
         pnpm.upgrade(ctx, should_use_sudo(&pnpm, ctx)?)
     }
 
