@@ -1577,7 +1577,7 @@ _version: 2
   zh_TW: "跳過步驟，需要 sudo"
   de: "Schritt wird übersprungen, sudo ist erforderlich"
   ko: "sudo가 필요하여 이 단계를 건너뜁니다"
-  hu: "Lépés kihagyva, sudo szükséges" 
+  hu: "Lépés kihagyva, sudo szükséges"
 "\nSome steps were skipped as sudo or equivalent could not be found.":
   en: "\nSome steps were skipped as sudo or equivalent could not be found."
   lt: "\nKai kurie veiksmai buvo praleisti, nes nepavyko rasti sudo ar atitikmens."
