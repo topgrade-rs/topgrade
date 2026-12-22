@@ -134,6 +134,7 @@ pub enum Step {
     Nix,
     NixHelper,
     Node,
+    NonoPacks,
     Ollama,
     Opam,
     Opencode,
@@ -535,6 +536,7 @@ impl Step {
             }
             NixHelper => {}
             Node => runner.execute(*self, "npm", || node::run_npm_upgrade(ctx))?,
+            NonoPacks => runner.execute(*self, "nono packs", || generic::run_nono_packs(ctx))?,
             Ollama => runner.execute(*self, "Ollama", || generic::run_ollama_pull(ctx))?,
             Opam => runner.execute(*self, "opam", || generic::run_opam_update(ctx))?,
             Opencode => runner.execute(*self, "OpenCode", || generic::run_opencode(ctx))?,
@@ -983,6 +985,7 @@ pub(crate) fn default_steps() -> Vec<Step> {
         Codex,
         Lerd,
         Opencode,
+        NonoPacks,
         Colima,
         Skills,
         PlatformioCore,
