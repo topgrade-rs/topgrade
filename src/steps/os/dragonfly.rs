@@ -6,7 +6,7 @@ use color_eyre::eyre::Result;
 use rust_i18n::t;
 
 pub fn upgrade_packages(ctx: &ExecutionContext) -> Result<()> {
-    print_separator(t!("DragonFly BSD Packages"));
+    print_separator(t!("DragonFly BSD packages"));
 
     let sudo = ctx.require_sudo()?;
     sudo.execute(ctx, "/usr/local/sbin/pkg")?
@@ -16,7 +16,7 @@ pub fn upgrade_packages(ctx: &ExecutionContext) -> Result<()> {
 }
 
 pub fn audit_packages(ctx: &ExecutionContext) -> Result<()> {
-    print_separator(t!("DragonFly BSD Audit"));
+    print_separator(t!("DragonFly BSD audit"));
 
     let sudo = ctx.require_sudo()?;
     sudo.execute(ctx, "/usr/local/sbin/pkg")?

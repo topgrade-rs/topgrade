@@ -421,7 +421,7 @@ pub fn run_yarn_upgrade(ctx: &ExecutionContext) -> Result<()> {
         return Ok(());
     }
 
-    print_separator(t!("Yarn Package Manager"));
+    print_separator(t!("Yarn package manager"));
 
     #[cfg(target_os = "linux")]
     {

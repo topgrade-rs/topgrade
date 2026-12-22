@@ -711,12 +711,12 @@ pub fn run_mandb(ctx: &ExecutionContext) -> Result<()> {
         return Err(SkipStep(t!("man-db isn't enabled").to_string()).into());
     }
 
-    print_separator(t!("System Manuals"));
+    print_separator(t!("System manuals"));
 
     let sudo = ctx.require_sudo()?;
     sudo.execute(ctx, &mandb)?.status_checked()?;
 
-    print_separator(t!("User Manuals"));
+    print_separator(t!("User manuals"));
 
     ctx.execute(&mandb).arg("--user-db").status_checked()
 }
@@ -940,7 +940,7 @@ pub fn run_flatpak(ctx: &ExecutionContext) -> Result<()> {
 
     let cleanup = ctx.config().cleanup();
     let yes = ctx.config().yes(Step::Flatpak);
-    print_separator(t!("Flatpak User Packages"));
+    print_separator(t!("Flatpak user packages"));
 
     let mut update_args = vec!["update", "--user"];
     if yes {
@@ -956,7 +956,7 @@ pub fn run_flatpak(ctx: &ExecutionContext) -> Result<()> {
         ctx.execute(&flatpak).args(&cleanup_args).status_checked()?;
     }
 
-    print_separator(t!("Flatpak System Packages"));
+    print_separator(t!("Flatpak system packages"));
     if ctx.config().flatpak_use_sudo() || std::env::var("SSH_CLIENT").is_ok() {
         let sudo = ctx.require_sudo()?;
         let mut update_args = vec!["update", "--system"];
@@ -1088,7 +1088,7 @@ pub fn run_dms_plugins(ctx: &ExecutionContext) -> Result<()> {
         return Err(SkipStep(t!("DMS cannot update all plugins").to_string()).into());
     }
 
-    print_separator("DMS Plugins");
+    print_separator("DMS plugins");
 
     ctx.execute(dms).args(["plugins", "update", "--all"]).status_checked()
 }
@@ -1268,7 +1268,7 @@ pub fn run_app_manager(ctx: &ExecutionContext) -> Result<()> {
 pub fn run_cinnamon_spices_updater(ctx: &ExecutionContext) -> Result<()> {
     let cinnamon_spice_updater = require("cinnamon-spice-updater")?;
 
-    print_separator("Cinnamon Spices");
+    print_separator("Cinnamon spices");
 
     ctx.execute(cinnamon_spice_updater).arg("--update-all").status_checked()
 }

@@ -230,7 +230,7 @@ impl Step {
                 #[cfg(unix)]
                 runner.execute(*self, "Adless", || unix::run_adless(ctx))?
             }
-            AndroidStudio => runner.execute(*self, "Android Studio Plugins", || generic::run_android_studio(ctx))?,
+            AndroidStudio => runner.execute(*self, "Android Studio plugins", || generic::run_android_studio(ctx))?,
             Antigravity => runner.execute(*self, "Antigravity extensions", || {
                 generic::run_antigravity_extensions_update(ctx)
             })?,
@@ -267,9 +267,9 @@ impl Step {
             }
             Audit => {
                 #[cfg(target_os = "dragonfly")]
-                runner.execute(*self, "DragonFly Audit", || dragonfly::audit_packages(ctx))?;
+                runner.execute(*self, "DragonFly audit", || dragonfly::audit_packages(ctx))?;
                 #[cfg(target_os = "freebsd")]
-                runner.execute(*self, "FreeBSD Audit", || freebsd::audit_packages(ctx))?
+                runner.execute(*self, "FreeBSD audit", || freebsd::audit_packages(ctx))?
             }
             AutoCpufreq =>
             {
@@ -280,13 +280,13 @@ impl Step {
             Bob => runner.execute(*self, "Bob", || generic::run_bob(ctx))?,
             BrewCask => {
                 #[cfg(any(target_os = "linux", target_os = "macos"))]
-                runner.execute(*self, "Brew Cask", || unix::run_brew_cask(ctx, unix::BrewVariant::Path))?;
+                runner.execute(*self, "Brew cask", || unix::run_brew_cask(ctx, unix::BrewVariant::Path))?;
                 #[cfg(target_os = "macos")]
-                runner.execute(*self, "Brew Cask (Intel)", || {
+                runner.execute(*self, "Brew cask (Intel)", || {
                     unix::run_brew_cask(ctx, unix::BrewVariant::MacIntel)
                 })?;
                 #[cfg(target_os = "macos")]
-                runner.execute(*self, "Brew Cask (ARM)", || {
+                runner.execute(*self, "Brew cask (ARM)", || {
                     unix::run_brew_cask(ctx, unix::BrewVariant::MacArm)
                 })?
             }
@@ -320,12 +320,12 @@ impl Step {
             CinnamonSpices =>
             {
                 #[cfg(target_os = "linux")]
-                runner.execute(*self, "Cinnamon Spices", || linux::run_cinnamon_spices_updater(ctx))?
+                runner.execute(*self, "Cinnamon spices", || linux::run_cinnamon_spices_updater(ctx))?
             }
-            ClamAvDb => runner.execute(*self, "ClamAV Databases", || generic::run_freshclam(ctx))?,
+            ClamAvDb => runner.execute(*self, "ClamAV databases", || generic::run_freshclam(ctx))?,
             ClaudeCode => runner.execute(*self, "Claude Code", || generic::run_claude_code(ctx))?,
             ClaudeCodePlugins => {
-                runner.execute(*self, "Claude Code Plugins", || generic::run_claude_code_plugins(ctx))?
+                runner.execute(*self, "Claude Code plugins", || generic::run_claude_code_plugins(ctx))?
             }
             Codex => runner.execute(*self, "Codex", || generic::run_codex(ctx))?,
             Colima => runner.execute(*self, "Colima", || generic::run_colima(ctx))?,
@@ -376,7 +376,7 @@ impl Step {
             DmsPlugins =>
             {
                 #[cfg(target_os = "linux")]
-                runner.execute(*self, "DMS Plugins", || linux::run_dms_plugins(ctx))?
+                runner.execute(*self, "DMS plugins", || linux::run_dms_plugins(ctx))?
             }
             Dotnet => runner.execute(*self, ".NET", || generic::run_dotnet_upgrade(ctx))?,
             Elan => runner.execute(*self, "elan", || generic::run_elan(ctx))?,
@@ -403,11 +403,11 @@ impl Step {
             Gem => runner.execute(*self, "Gems", || generic::run_gem(ctx))?,
             Getnf => runner.execute(*self, "getnf", || generic::run_getnf_update(ctx))?,
             Ghcup => runner.execute(*self, "GHCup", || generic::run_ghcup_update(ctx))?,
-            GitRepos => runner.execute(*self, "Git Repositories", || git::run_git_pull_or_fetch(ctx))?,
-            GithubCliExtensions => runner.execute(*self, "GitHub CLI Extensions", || {
+            GitRepos => runner.execute(*self, "Git repositories", || git::run_git_pull_or_fetch(ctx))?,
+            GithubCliExtensions => runner.execute(*self, "GitHub CLI extensions", || {
                 generic::run_ghcli_extensions_upgrade(ctx)
             })?,
-            GithubCliSkills => runner.execute(*self, "GitHub CLI Skills", || generic::run_ghcli_skills_upgrade(ctx))?,
+            GithubCliSkills => runner.execute(*self, "GitHub CLI skills", || generic::run_ghcli_skills_upgrade(ctx))?,
             GnomeShellExtensions =>
             {
                 #[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
@@ -440,41 +440,41 @@ impl Step {
             InstallRelease =>
             {
                 #[cfg(unix)]
-                runner.execute(*self, "Install Release", || unix::run_install_release(ctx))?
+                runner.execute(*self, "Install release", || unix::run_install_release(ctx))?
             }
-            JetbrainsAqua => runner.execute(*self, "JetBrains Aqua Plugins", || generic::run_jetbrains_aqua(ctx))?,
+            JetbrainsAqua => runner.execute(*self, "JetBrains Aqua plugins", || generic::run_jetbrains_aqua(ctx))?,
             JetbrainsClion => runner.execute(*self, "JetBrains CLion", || generic::run_jetbrains_clion(ctx))?,
             JetbrainsDatagrip => {
                 runner.execute(*self, "JetBrains DataGrip", || generic::run_jetbrains_datagrip(ctx))?
             }
-            JetbrainsDataspell => runner.execute(*self, "JetBrains DataSpell Plugins", || {
+            JetbrainsDataspell => runner.execute(*self, "JetBrains DataSpell plugins", || {
                 generic::run_jetbrains_dataspell(ctx)
             })?,
-            JetbrainsGateway => runner.execute(*self, "JetBrains Gateway Plugins", || {
+            JetbrainsGateway => runner.execute(*self, "JetBrains Gateway plugins", || {
                 generic::run_jetbrains_gateway(ctx)
             })?,
             JetbrainsGoland => {
-                runner.execute(*self, "JetBrains GoLand Plugins", || generic::run_jetbrains_goland(ctx))?
+                runner.execute(*self, "JetBrains GoLand plugins", || generic::run_jetbrains_goland(ctx))?
             }
-            JetbrainsIdea => runner.execute(*self, "JetBrains IntelliJ IDEA Plugins", || {
+            JetbrainsIdea => runner.execute(*self, "JetBrains IntelliJ IDEA plugins", || {
                 generic::run_jetbrains_idea(ctx)
             })?,
-            JetbrainsMps => runner.execute(*self, "JetBrains MPS Plugins", || generic::run_jetbrains_mps(ctx))?,
-            JetbrainsPhpstorm => runner.execute(*self, "JetBrains PhpStorm Plugins", || {
+            JetbrainsMps => runner.execute(*self, "JetBrains MPS plugins", || generic::run_jetbrains_mps(ctx))?,
+            JetbrainsPhpstorm => runner.execute(*self, "JetBrains PhpStorm plugins", || {
                 generic::run_jetbrains_phpstorm(ctx)
             })?,
-            JetbrainsPycharm => runner.execute(*self, "JetBrains PyCharm Plugins", || {
+            JetbrainsPycharm => runner.execute(*self, "JetBrains PyCharm plugins", || {
                 generic::run_jetbrains_pycharm(ctx)
             })?,
-            JetbrainsRider => runner.execute(*self, "JetBrains Rider Plugins", || generic::run_jetbrains_rider(ctx))?,
-            JetbrainsRubymine => runner.execute(*self, "JetBrains RubyMine Plugins", || {
+            JetbrainsRider => runner.execute(*self, "JetBrains Rider plugins", || generic::run_jetbrains_rider(ctx))?,
+            JetbrainsRubymine => runner.execute(*self, "JetBrains RubyMine plugins", || {
                 generic::run_jetbrains_rubymine(ctx)
             })?,
-            JetbrainsRustrover => runner.execute(*self, "JetBrains RustRover Plugins", || {
+            JetbrainsRustrover => runner.execute(*self, "JetBrains RustRover plugins", || {
                 generic::run_jetbrains_rustrover(ctx)
             })?,
             JetbrainsToolbox => runner.execute(*self, "JetBrains Toolbox", || generic::run_jetbrains_toolbox(ctx))?,
-            JetbrainsWebstorm => runner.execute(*self, "JetBrains WebStorm Plugins", || {
+            JetbrainsWebstorm => runner.execute(*self, "JetBrains WebStorm plugins", || {
                 generic::run_jetbrains_webstorm(ctx)
             })?,
             Jetpack => runner.execute(*self, "jetpack", || generic::run_jetpack(ctx))?,
@@ -501,7 +501,7 @@ impl Step {
             Mandb =>
             {
                 #[cfg(target_os = "linux")]
-                runner.execute(*self, "Manual Entries", || linux::run_mandb(ctx))?
+                runner.execute(*self, "Manual entries", || linux::run_mandb(ctx))?
             }
             Mas =>
             {
@@ -565,13 +565,13 @@ impl Step {
             Pixi => runner.execute(*self, "pixi", || generic::run_pixi_update(ctx))?,
             Pkg => {
                 #[cfg(target_os = "dragonfly")]
-                runner.execute(*self, "DragonFly BSD Packages", || dragonfly::upgrade_packages(ctx))?;
+                runner.execute(*self, "DragonFly BSD packages", || dragonfly::upgrade_packages(ctx))?;
                 #[cfg(target_os = "freebsd")]
-                runner.execute(*self, "FreeBSD Packages", || freebsd::upgrade_packages(ctx))?;
+                runner.execute(*self, "FreeBSD packages", || freebsd::upgrade_packages(ctx))?;
                 #[cfg(target_os = "openbsd")]
-                runner.execute(*self, "OpenBSD Packages", || openbsd::upgrade_packages(ctx))?;
+                runner.execute(*self, "OpenBSD packages", || openbsd::upgrade_packages(ctx))?;
                 #[cfg(target_os = "android")]
-                runner.execute(*self, "Termux Packages", || android::upgrade_packages(ctx))?
+                runner.execute(*self, "Termux packages", || android::upgrade_packages(ctx))?
             }
             Pkgfile =>
             {
@@ -591,7 +591,7 @@ impl Step {
             PlatformioCore => runner.execute(*self, "PlatformIO Core", || generic::run_platform_io(ctx))?,
             Pnpm => runner.execute(*self, "pnpm", || node::run_pnpm_upgrade(ctx))?,
             Poetry => runner.execute(*self, "Poetry", || generic::run_poetry(ctx))?,
-            Powershell => runner.execute(*self, "PowerShell Modules Update", || generic::run_powershell(ctx))?,
+            Powershell => runner.execute(*self, "PowerShell modules update", || generic::run_powershell(ctx))?,
             PreCommitGc => runner.execute(*self, "pre-commit gc", || generic::run_pre_commit_gc(ctx))?,
             Protonplus =>
             {
@@ -653,7 +653,7 @@ impl Step {
                 #[cfg(feature = "self-update")]
                 {
                     if std::env::var("TOPGRADE_NO_SELF_UPGRADE").is_err() {
-                        runner.execute(*self, "Self Update", || self_update::self_update(ctx))?;
+                        runner.execute(*self, "Self update", || self_update::self_update(ctx))?;
                     }
                 }
             }
@@ -719,9 +719,9 @@ impl Step {
                 #[cfg(target_os = "macos")]
                 runner.execute(*self, "System update", || macos::upgrade_macos(ctx))?;
                 #[cfg(target_os = "freebsd")]
-                runner.execute(*self, "FreeBSD Upgrade", || freebsd::upgrade_freebsd(ctx))?;
+                runner.execute(*self, "FreeBSD upgrade", || freebsd::upgrade_freebsd(ctx))?;
                 #[cfg(target_os = "openbsd")]
-                runner.execute(*self, "OpenBSD Upgrade", || openbsd::upgrade_openbsd(ctx))?
+                runner.execute(*self, "OpenBSD upgrade", || openbsd::upgrade_openbsd(ctx))?
             }
             Tailscale =>
             {
