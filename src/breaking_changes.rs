@@ -51,7 +51,7 @@ pub(crate) fn run() -> Result<()> {
             .major
     {
         print_separator(t!(
-            "Topgrade {version_str} Breaking Changes",
+            "Topgrade {version_str} breaking changes",
             version_str = format!("v{}", VERSION.major)
         ));
         let contents = if BREAKINGCHANGES.is_empty() {

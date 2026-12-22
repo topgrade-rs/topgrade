@@ -198,8 +198,8 @@ _version: 2
   ko: "모듈 업데이트 중..."
   hu: "Modulok frissítése..."
   fi: "Päivitetään moduuleja..."
-"PowerShell Modules Update":
-  en: "PowerShell Modules Update"
+"PowerShell modules update":
+  en: "PowerShell modules update"
   lt: "PowerShell modulių atnaujinimas"
   es: "Actualización de módulos PowerShell"
   fr: "Mise à jour des modules PowerShell"
@@ -611,8 +611,8 @@ _version: 2
   ko: "Topgrade가 성공적으로 완료되었습니다"
   hu: "Topgrade sikeresen befejeződött"
   fi: "Topgraden suoritus onnistui"
-"Topgrade {version_str} Breaking Changes":
-  en: "Topgrade %{version_str} Breaking Changes"
+"Topgrade {version_str} breaking changes":
+  en: "Topgrade %{version_str} breaking changes"
   lt: "Topgrade %{version_str} esminiai pakeitimai"
   es: "Topgrade %{version_str} Cambios Importantes"
   fr: "Topgrade %{version_str} Changements Cassants"
@@ -732,8 +732,8 @@ _version: 2
   ko: "%{step_name} 실패"
   hu: "%{step_name} sikertelen"
   fi: "Vaihe %{step_name} epäonnistui"
-"DragonFly BSD Packages":
-  en: "DragonFly BSD Packages"
+"DragonFly BSD packages":
+  en: "DragonFly BSD packages"
   lt: "DragonFly BSD paketai"
   es: "Paquetes BSD de DragonFly"
   fr: "Paquets DragonFly BSD"
@@ -743,8 +743,8 @@ _version: 2
   ko: "DragonFly BSD 패키지"
   hu: "DragonFly BSD-csomagok"
   fi: "DragonFly BSD:n paketit"
-"DragonFly BSD Audit":
-  en: "DragonFly BSD Audit"
+"DragonFly BSD audit":
+  en: "DragonFly BSD audit"
   lt: "DragonFly BSD auditas"
   es: "Auditoría de DragonFly BSD"
   fr: "Audit de DragonFly BSD"
@@ -754,8 +754,8 @@ _version: 2
   ko: "DragonFly BSD 감사"
   hu: "DragonFly BSD-audit"
   fi: "DragonFly BSD:n tietoturvatarkistus"
-"FreeBSD Update":
-  en: "FreeBSD Update"
+"FreeBSD update":
+  en: "FreeBSD update"
   lt: "FreeBSD atnaujinimas"
   es: "Actualización de FreeBSD"
   fr: "Mise à jour de FreeBSD"
@@ -765,8 +765,8 @@ _version: 2
   ko: "FreeBSD 업데이트"
   hu: "FreeBSD-frissítés"
   fi: "FreeBSD:n päivitys"
-"FreeBSD Packages":
-  en: "FreeBSD Packages"
+"FreeBSD packages":
+  en: "FreeBSD packages"
   lt: "FreeBSD paketai"
   es: "Paquetes FreeBSD"
   fr: "Paquets FreeBSD"
@@ -776,8 +776,8 @@ _version: 2
   ko: "FreeBSD 패키지"
   hu: "FreeBSD-csomagok"
   fi: "FreeBSD:n paketit"
-"FreeBSD Audit":
-  en: "FreeBSD Audit"
+"FreeBSD audit":
+  en: "FreeBSD audit"
   lt: "FreeBSD auditas"
   es: "Auditoría FreeBSD"
   fr: "Audit de FreeBSD"
@@ -853,8 +853,8 @@ _version: 2
   ko: "fwupdmgr가 펌웨어 업데이트를 발견했지만, 설정에서 적용이 비활성화되어 있습니다. 펌웨어를 수동으로 업데이트하려면 'fwupdmgr update'를 실행하세요."
   hu: "A fwupdmgr firmware-frissítéseket talált, de ezek alkalmazása le van tiltva a konfigurációban. A firmware manuális frissítéséhez futtassa a 'fwupdmgr update' parancsot."
   fi: "fwupdmgr löysi laiteohjelmistopäivityksiä, mutta niiden asennus on estetty asetuksissa. Voit asentaa ne itse komennolla `fwupdmgr update`."
-"Flatpak System Packages":
-  en: "Flatpak System Packages"
+"Flatpak system packages":
+  en: "Flatpak system packages"
   lt: "Flatpak sistemos paketai"
   es: "Paquetes del sistema Flatpak"
   fr: "Paquets système Flatpak"
@@ -864,8 +864,8 @@ _version: 2
   ko: "Flatpak 시스템 패키지"
   hu: "Flatpak-rendszercsomagok"
   fi: "Järjestelmän Flatpak-paketit"
-"Flatpak User Packages":
-  en: "Flatpak User Packages"
+"Flatpak user packages":
+  en: "Flatpak user packages"
   lt: "Flatpak vartotojo paketai"
   es: "Paquetes de usuario de Flatpak"
   fr: "Paquets utilisateur Flatpak"
@@ -963,8 +963,8 @@ _version: 2
   ko: "macOS 시스템 업데이트"
   hu: "macOS rendszerfrissítés"
   fi: "macOS:n järjestelmäpäivitys"
-"OpenBSD Update":
-  en: "OpenBSD Update"
+"OpenBSD update":
+  en: "OpenBSD update"
   lt: "OpenBSD atnaujinimas"
   es: "Actualización de OpenBSD"
   fr: "Mise à jour d'OpenBSD"
@@ -974,8 +974,8 @@ _version: 2
   ko: "OpenBSD 업데이트"
   hu: "OpenBSD frissítés"
   fi: "OpenBSD:n päivitys"
-"OpenBSD Packages":
-  en: "OpenBSD Packages"
+"OpenBSD packages":
+  en: "OpenBSD packages"
   lt: "OpenBSD paketai"
   es: "Paquetes OpenBSD"
   fr: "Paquets OpenBSD"
@@ -1150,8 +1150,8 @@ _version: 2
   ko: "pyenv가 git 저장소가 아닙니다"
   hu: "A pyenv nem git-tároló"
   fi: "pyenv ei ole Git-tietovarasto"
-"Bun Packages":
-  en: "Bun Packages"
+"Bun packages":
+  en: "Bun packages"
   lt: "Bun paketai"
   es: "Paquetes Bun"
   fr: "Paquets Bun"
@@ -1326,8 +1326,8 @@ _version: 2
   ko: "설치된 dotnet 전역 도구가 없습니다"
   hu: "Nincsenek telepítve globális dotnet-eszközök"
   fi: "Globaaleja .NET-työkaluja ei ole asennettu"
-"Racket Package Manager":
-  en: "Racket Package Manager"
+"Racket package manager":
+  en: "Racket package manager"
   lt: "Racket paketų tvarkyklė"
   es: "Administrador de paquetes Racket"
   fr: "Gestionnaire de paquets Racket"
@@ -1348,8 +1348,8 @@ _version: 2
   ko: "GH 실패"
   hu: "GH sikertelen"
   fi: "GH epäonnistui"
-"GitHub CLI Extensions":
-  en: "GitHub CLI Extensions"
+"GitHub CLI extensions":
+  en: "GitHub CLI extensions"
   lt: "GitHub CLI plėtiniai"
   es: "Extensiones de GitHub CLI"
   fr: "Extensions de GitHub CLI"
@@ -1359,8 +1359,8 @@ _version: 2
   ko: "GitHub CLI 확장"
   hu: "GitHub CLI-bővítmények"
   fi: "GitHub CLI:n laajennukset"
-"Julia Packages":
-  en: "Julia Packages"
+"Julia packages":
+  en: "Julia packages"
   lt: "Julia paketai"
   es: "Paquetes Julia"
   fr: "Paquets Julia"
@@ -1370,8 +1370,8 @@ _version: 2
   ko: "Julia 패키지"
   hu: "Julia-csomagok"
   fi: "Julia-paketit"
-"Update ClamAV Database (FreshClam)":
-  en: "Update ClamAV Database (FreshClam)"
+"Update ClamAV database (FreshClam)":
+  en: "Update ClamAV database (FreshClam)"
   lt: "Atnaujinti ClamAV duomenų bazę (FreshClam)"
   es: "Actualizando base de datos ClamAV (FreshClam)"
   fr: "Mise à jour de la base de données ClamAV (FreshClam)"
@@ -1480,8 +1480,8 @@ _version: 2
   ko: "Performant Node 패키지 관리자"
   hu: "Nagy teljesítményű Node-csomagkezelő (pnpm)"
   fi: "Noden paketinhallinta (pnpm)"
-"Yarn Package Manager":
-  en: "Yarn Package Manager"
+"Yarn package manager":
+  en: "Yarn package manager"
   lt: "Yarn paketų tvarkyklė"
   es: "Administrador de paquetes Yarn"
   fr: "Gestionnaire de paquets Yarn"
@@ -2031,8 +2031,8 @@ _version: 2
   ko: "`%{step}` 단계는 더 이상 사용되지 않습니다"
   hu: "A(z) %{step} lépés elavult"
   fi: "Vaihe `%{step}` on vanhentunut"
-"System Manuals":
-  en: "System Manuals"
+"System manuals":
+  en: "System manuals"
   lt: "Sistemos Vadovai"
   es: "Manuales del Sistema"
   fr: "Manuels du Système"
@@ -2042,8 +2042,8 @@ _version: 2
   ko: "시스템 매뉴얼"
   hu: "Rendszer-kézikönyvek"
   fi: "Järjestelmän ohjesivut"
-"User Manuals":
-  en: "User Manuals"
+"User manuals":
+  en: "User manuals"
   lt: "Vartotojo Vadovai"
   es: "Manuales de Usuario"
   fr: "Manuels de l'utilisateur"
