@@ -3322,3 +3322,11 @@ pub fn run_tailscale(ctx: &ExecutionContext) -> Result<()> {
         .arg_if(ctx.config().yes(Step::Tailscale), "--yes")
         .status_checked()
 }
+
+pub fn run_nono_packs(ctx: &ExecutionContext) -> Result<()> {
+    let nono = require("nono")?;
+
+    print_separator("nono packs");
+
+    ctx.execute(nono).arg("update").status_checked()
+}
