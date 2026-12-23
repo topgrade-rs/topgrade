@@ -1,4 +1,5 @@
 use crate::command::CommandExt;
+use crate::error::SkipStep;
 use crate::execution_context::ExecutionContext;
 use crate::step::Step;
 use crate::terminal::{print_separator, prompt_yesno};
@@ -260,4 +261,77 @@ pub fn process_xcodes_releases(releases_filtered: Vec<String>, should_ask: bool,
     }
 
     Ok(())
+}
+
+// `tart list --source oci --quiet` prints one name per line: `repo:tag` for tags and
+// `repo@sha256:...` for the images behind them. Digests are immutable, so only tags can be updated.
+fn tart_tagged_images(output: &str) -> Vec<&str> {
+    output
+        .lines()
+        .map(str::trim)
+        .filter(|name| !name.is_empty() && !name.contains('@'))
+        .collect()
+}
+
+pub fn run_tart(ctx: &ExecutionContext) -> Result<()> {
+    let tart = require("tart")?;
+
+    let list = ctx
+        .execute(&tart)
+        .always()
+        .args(["list", "--source", "oci", "--quiet"])
+        .output_checked_utf8()?;
+    let images = tart_tagged_images(&list.stdout);
+    if images.is_empty() {
+        return Err(SkipStep("No tagged Tart images to pull".to_string()).into());
+    }
+
+    print_separator("Tart");
+
+    let mut result = Ok(());
+    for image in images {
+        // Without this, tart may delete other cached images to make room for the new one.
+        let pull = ctx
+            .execute(&tart)
+            .env("TART_NO_AUTO_PRUNE", "1")
+            .args(["pull", image])
+            .status_checked();
+        if let Err(e) = pull {
+            // A cancelled pull must not move on to the next image.
+            if crate::ctrlc::interrupted() {
+                return Err(e);
+            }
+            // Keep updating the other images, then report the first failure.
+            result = result.and(Err(e));
+        }
+    }
+
+    result
+}
+
+#[cfg(test)]
+mod tart_tests {
+    use super::tart_tagged_images;
+
+    #[test]
+    // This is just example output. Not a real (moving) target.
+    fn keeps_tags_and_drops_digests() {
+        let output = "ghcr.io/cirruslabs/macos-tahoe-xcode:latest\n\
+                      ghcr.io/cirruslabs/macos-tahoe-xcode@sha256:f8315a2f627daf64\n\
+                      localhost:5000/ci/base:v1\n";
+
+        assert_eq!(
+            tart_tagged_images(output),
+            vec![
+                "ghcr.io/cirruslabs/macos-tahoe-xcode:latest",
+                "localhost:5000/ci/base:v1"
+            ]
+        );
+    }
+
+    #[test]
+    fn handles_no_images() {
+        assert!(tart_tagged_images("").is_empty());
+        assert!(tart_tagged_images("\n").is_empty());
+    }
 }
