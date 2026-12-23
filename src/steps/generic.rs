@@ -3328,7 +3328,5 @@ pub fn run_nono_packs(ctx: &ExecutionContext) -> Result<()> {
 
     print_separator("nono packs");
 
-    ctx.execute(nono)
-        .arg("update")
-        .status_checked()
+    ctx.execute(nono).arg("update").status_checked()
 }
