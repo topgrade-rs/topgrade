@@ -597,36 +597,63 @@ fn nix_state_dir() -> PathBuf {
 ///
 /// Ref: https://nix.dev/manual/nix/2.34/command-ref/new-cli/nix3-profile#user-profile-link
 fn nix_get_user_profile_link(ctx: &ExecutionContext, nix: &Path) -> Result<PathBuf> {
-    let config_output = ctx
+    let modern_command = "nix config show use-xdg-base-directories";
+    let modern_output = ctx
         .execute(nix)
         .always()
         .args(nix_args())
         .arg("config")
         .arg("show")
         .arg("use-xdg-base-directories")
-        .output_checked_utf8()?;
+        .output_checked_utf8();
 
-    debug!(
-        output=%config_output,
-        "`nix config show use-xdg-base-directories` output"
-    );
+    let (config_output, used_legacy_command) = match modern_output {
+        Ok(output) => (output, false),
+        Err(modern_error) => {
+            let output = ctx
+                .execute(nix)
+                .always()
+                .args(nix_args())
+                .arg("show-config")
+                .output_checked_utf8()
+                .wrap_err_with(|| {
+                    format!("`{modern_command}` failed; fallback `nix show-config` also failed: {modern_error}")
+                })?;
+            (output, true)
+        }
+    };
 
-    let config_value_string = config_output.stdout.lines().next();
+    let config_command = if used_legacy_command {
+        "nix show-config"
+    } else {
+        modern_command
+    };
+    debug!(output=%config_output, command=config_command, "Nix configuration output");
+
+    let config_value_string = if used_legacy_command {
+        config_output.stdout.lines().find_map(|line| {
+            let (name, value) = line.split_once('=')?;
+            (name.trim() == "use-xdg-base-directories").then(|| value.trim())
+        })
+    } else {
+        config_output.stdout.lines().next()
+    };
 
     let use_xdg_base_directories = match config_value_string {
         Some("true") => true,
         Some("false") => false,
         None => {
             return Err(eyre!(output_changed_message!(
-                "nix config show use-xdg-base-directories",
-                "empty output"
+                config_command,
+                if used_legacy_command {
+                    "missing use-xdg-base-directories setting"
+                } else {
+                    "empty output"
+                }
             )));
         }
         _ => {
-            return Err(eyre!(output_changed_message!(
-                "nix config show use-xdg-base-directories",
-                "invalid bool value"
-            )));
+            return Err(eyre!(output_changed_message!(config_command, "invalid bool value")));
         }
     };
 
@@ -1199,7 +1226,94 @@ pub fn run_install_release(ctx: &ExecutionContext) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::config::{CommandLineArgs, Config};
+    use crate::execution_context::RunType;
+    use clap::Parser;
+    use std::os::unix::fs::PermissionsExt;
     use std::process::{Command, Stdio};
+
+    fn fake_nix(script: &str) -> (tempfile::TempDir, PathBuf) {
+        let directory = tempfile::tempdir().unwrap();
+        let nix = directory.path().join("nix");
+        fs::write(&nix, format!("#!/bin/sh\n{script}\n")).unwrap();
+        let mut permissions = fs::metadata(&nix).unwrap().permissions();
+        permissions.set_mode(0o755);
+        fs::set_permissions(&nix, permissions).unwrap();
+        (directory, nix)
+    }
+
+    fn get_user_profile_link(nix: &Path) -> Result<PathBuf> {
+        let config = Config::load(CommandLineArgs::parse_from(["topgrade"]))?;
+        #[cfg(target_os = "linux")]
+        let distribution = Distribution::detect();
+        let ctx = ExecutionContext::new(
+            RunType::Wet,
+            None,
+            &config,
+            #[cfg(target_os = "linux")]
+            &distribution,
+        );
+        nix_get_user_profile_link(&ctx, nix)
+    }
+
+    #[test]
+    fn nix_user_profile_link_uses_modern_config_command() {
+        for value in ["true", "false"] {
+            let (_directory, nix) = fake_nix(&format!(
+                "if [ \"$3\" = config ]; then printf '{value}\\n'; exit 0; fi\nexit 1"
+            ));
+
+            let expected = if value == "true" {
+                XDG_DIRS.state_dir().unwrap().join("nix/profile")
+            } else {
+                HOME_DIR.join(".nix-profile")
+            };
+            assert_eq!(get_user_profile_link(&nix).unwrap(), expected);
+        }
+    }
+
+    #[test]
+    fn nix_user_profile_link_falls_back_to_legacy_config_command() {
+        let (_directory, nix) = fake_nix(
+            r#"if [ "$3" = config ]; then echo "modern command unavailable" >&2; exit 1; fi
+if [ "$3" = show-config ]; then
+    printf 'some-setting = value\nuse-xdg-base-directories = true\n'
+    exit 0
+fi
+exit 1"#,
+        );
+
+        assert_eq!(
+            get_user_profile_link(&nix).unwrap(),
+            XDG_DIRS.state_dir().unwrap().join("nix/profile")
+        );
+    }
+
+    #[test]
+    fn nix_user_profile_link_reports_both_command_failures() {
+        let (_directory, nix) = fake_nix(
+            r#"if [ "$3" = config ]; then echo "modern command failed" >&2; else echo "legacy command failed" >&2; fi
+exit 1"#,
+        );
+
+        let error = get_user_profile_link(&nix).unwrap_err();
+        let message = format!("{error:#}");
+        assert!(message.contains("modern command failed"), "{message}");
+        assert!(message.contains("legacy command failed"), "{message}");
+    }
+
+    #[test]
+    fn nix_user_profile_link_rejects_missing_or_invalid_legacy_setting() {
+        for (output, expected_error) in [
+            ("some-setting = value\n", "missing use-xdg-base-directories setting"),
+            ("use-xdg-base-directories = maybe\n", "invalid bool value"),
+        ] {
+            let (_directory, nix) = fake_nix(&format!("if [ \"$3\" = config ]; then exit 1; fi\nprintf '{output}'"));
+
+            let error = get_user_profile_link(&nix).unwrap_err();
+            assert!(format!("{error:#}").contains(expected_error), "{error:#}");
+        }
+    }
 
     #[test]
     #[expect(clippy::disallowed_methods, reason = "runs a real bash outside any ExecutionContext")]
