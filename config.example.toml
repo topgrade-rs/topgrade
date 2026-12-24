@@ -358,6 +358,7 @@
 
 [npm]
 # Use sudo if the NPM directory isn't owned by the current user
+# On Windows, npm is always run with sudo if this option is set
 # use_sudo = true
 
 
