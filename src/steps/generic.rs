@@ -2976,7 +2976,18 @@ pub fn run_opencode(ctx: &ExecutionContext) -> Result<()> {
         ctx.execute(&opencode).arg("upgrade").status_checked()?;
     }
     if can_update_plugins {
-        ctx.execute(&opencode).args(["plugin", "update"]).status_checked()?;
+        // Work around https://github.com/anomalyco/opencode/issues/54654:
+        // opencode resolves plugin state by cwd; a cold location can miss plugins/updates.
+        // Run from HOME and warm the location first by calling the list command.
+        let _ = ctx
+            .execute(&opencode)
+            .current_dir(&*HOME_DIR)
+            .args(["plugin", "list"])
+            .output();
+        ctx.execute(&opencode)
+            .current_dir(&*HOME_DIR)
+            .args(["plugin", "update"])
+            .status_checked()?;
     }
 
     Ok(())
