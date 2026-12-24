@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [18.1.0](https://github.com/topgrade-rs/topgrade/compare/v18.0.0...v18.1.0) - 2026-12-24
+
+### Added
+- *(step)* add nono packs ([#2634](https://github.com/topgrade-rs/topgrade/pull/2634))
+
 ## [18.0.0](https://github.com/topgrade-rs/topgrade/compare/v17.17.0...v18.0.0) - 2026-12-06
 
 ### Breaking changes
