@@ -209,6 +209,7 @@ pub enum Step {
     Yadm,
     Yarn,
     Yazi,
+    YtDlp,
     Zed,
     Zerobrew,
     Zigup,
@@ -817,6 +818,7 @@ impl Step {
             }
             Yarn => runner.execute(*self, "yarn", || node::run_yarn_upgrade(ctx))?,
             Yazi => runner.execute(*self, "Yazi packages", || generic::run_yazi(ctx))?,
+            YtDlp => runner.execute(*self, "yt-dlp", || generic::run_yt_dlp(ctx))?,
             Zed =>
             {
                 #[cfg(target_os = "linux")]
@@ -1023,6 +1025,7 @@ pub(crate) fn default_steps() -> Vec<Step> {
         // JetBrains Space Desktop does not have a CLI
         JetbrainsWebstorm,
         Yazi,
+        YtDlp,
         Powershell,
         Typst,
         InstallRelease,
