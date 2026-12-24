@@ -1,9 +1,12 @@
+use std::os::windows::fs::FileTypeExt;
 use std::path::Path;
-use std::{ffi::OsStr, process::Command};
+use std::{env, ffi::OsStr, fs, process::Command};
 
-use color_eyre::eyre::Result;
+use color_eyre::eyre::{Context, Result};
 use etcetera::base_strategy::BaseStrategy;
 use rust_i18n::t;
+use semver::Version;
+use sysinfo::{ProcessRefreshKind, RefreshKind, System, UpdateKind};
 use tracing::debug;
 
 use crate::command::CommandExt;
@@ -12,7 +15,7 @@ use crate::execution_context::ExecutionContext;
 use crate::step::Step;
 use crate::terminal::{print_separator, print_warning};
 use crate::utils::{require, which};
-use crate::{error::SkipStep, steps::git::RepoStep};
+use crate::{error::SkipStep, output_changed_message, steps::git::RepoStep};
 
 pub fn run_chocolatey(ctx: &ExecutionContext) -> Result<()> {
     let choco = require("choco")?;
@@ -25,7 +28,19 @@ pub fn run_chocolatey(ctx: &ExecutionContext) -> Result<()> {
     sudo.execute(ctx, &choco)?
         .args(["upgrade", "all"])
         .arg_if(yes, "--yes")
-        .status_checked()
+        .status_checked()?;
+
+    if ctx.config().cleanup() {
+        // `choco cache` was introduced in Chocolatey CLI 2.1.0
+        let version_output = ctx.execute(&choco).always().arg("--version").output_checked_utf8()?;
+        let version = Version::parse(version_output.stdout.trim())
+            .wrap_err_with(|| output_changed_message!("choco --version", "Invalid version"))?;
+        if version >= Version::new(2, 1, 0) {
+            sudo.execute(ctx, &choco)?.args(["cache", "remove"]).status_checked()?;
+        }
+    }
+
+    Ok(())
 }
 
 pub fn run_winget(ctx: &ExecutionContext) -> Result<()> {
@@ -48,6 +63,83 @@ pub fn run_winget(ctx: &ExecutionContext) -> Result<()> {
     }
 
     command.args(args).status_checked()?;
+
+    if ctx.config().cleanup() {
+        // Removing the downloads of a WinGet that is installing something else would break that installation
+        let system = System::new_with_specifics(
+            RefreshKind::nothing().with_processes(ProcessRefreshKind::nothing().with_exe(UpdateKind::Always)),
+        )?;
+        let is_winget = |name: &OsStr| {
+            let name = name.to_string_lossy();
+            name.strip_suffix(".exe")
+                .unwrap_or(&name)
+                .eq_ignore_ascii_case("winget")
+        };
+        if system.processes().values().any(|process| {
+            is_winget(process.name())
+                || process
+                    .exe()
+                    .is_some_and(|path| path.file_name().is_some_and(is_winget))
+        }) {
+            print_warning(t!("WinGet is running, skipping the purge of its download cache"));
+            return Ok(());
+        }
+
+        // WinGet downloads every installer into `WinGet` under the temp directory and leaves it
+        // there, even after a successful upgrade.
+        let cache = env::temp_dir().join("WinGet");
+        if !cache.is_dir() {
+            return Ok(());
+        }
+
+        if ctx.run_type().dry() {
+            println!(
+                "{}",
+                t!(
+                    "Would purge the WinGet download cache at {path}",
+                    path = cache.display()
+                )
+            );
+            return Ok(());
+        }
+
+        let mut removed = 0;
+        let mut failures = Vec::new();
+        for entry in fs::read_dir(&cache)? {
+            let entry = entry?;
+            let path = entry.path();
+
+            // `cache` holds the package manifests and icons fetched from the sources rather than downloads
+            if entry.file_name().to_string_lossy().eq_ignore_ascii_case("cache") {
+                continue;
+            }
+
+            // The file type of a link isn't the type of its target, so links are removed as links
+            // instead of their targets being followed.
+            let removal = match entry.file_type() {
+                Ok(file_type) if file_type.is_symlink_dir() => fs::remove_dir(&path),
+                Ok(file_type) if file_type.is_dir() => fs::remove_dir_all(&path),
+                _ => fs::remove_file(&path),
+            };
+            match removal {
+                Ok(()) => removed += 1,
+                Err(error) => {
+                    debug!("Could not remove {:?}: {}", path, error);
+                    failures.push(path);
+                }
+            }
+        }
+
+        if removed > 0 {
+            println!(
+                "{}",
+                t!("Purged the WinGet download cache at {path}", path = cache.display())
+            );
+        }
+        for path in failures {
+            print_warning(t!("Could not remove {path}", path = path.display()));
+        }
+    }
 
     Ok(())
 }
