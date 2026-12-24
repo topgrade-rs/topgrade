@@ -75,7 +75,8 @@ pub fn upgrade_macos(ctx: &ExecutionContext) -> Result<()> {
     let should_ask = !(ctx.config().yes(Step::System) || ctx.run_type().dry());
     if should_ask {
         println!("{}", t!("Finding available software"));
-        if system_update_available(ctx)? {
+        if let Some(list) = system_update_available(ctx)? {
+            println!("{}", list.trim_end());
             let answer = prompt_yesno(t!("A system update is available. Do you wish to install it?").as_ref())?;
             if !answer {
                 return Ok(());
@@ -93,7 +94,7 @@ pub fn upgrade_macos(ctx: &ExecutionContext) -> Result<()> {
         .status_checked()
 }
 
-fn system_update_available(ctx: &ExecutionContext) -> Result<bool> {
+fn system_update_available(ctx: &ExecutionContext) -> Result<Option<String>> {
     let output = ctx
         .execute("softwareupdate")
         .always()
@@ -102,7 +103,11 @@ fn system_update_available(ctx: &ExecutionContext) -> Result<bool> {
 
     debug!("{:?}", output);
 
-    Ok(!output.stderr.contains("No new software available"))
+    if output.stderr.contains("No new software available") {
+        Ok(None)
+    } else {
+        Ok(Some(output.stdout))
+    }
 }
 
 pub fn run_sparkle(ctx: &ExecutionContext) -> Result<()> {
