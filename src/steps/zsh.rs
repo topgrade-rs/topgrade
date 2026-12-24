@@ -52,7 +52,10 @@ enum AntidoteUpdate {
 
 pub fn run_antidote(ctx: &ExecutionContext) -> Result<()> {
     let zsh = require("zsh")?;
-    let update = if antidote_available_in_shell(ctx, &zsh) {
+    let update = if zshrc_exec_present(ctx, &zsh) {
+        let antidote = find_antidote_manual().unwrap_or(PathBuf::from("none")).require()?;
+        AntidoteUpdate::Source(antidote)
+    } else if antidote_available_in_shell(ctx, &zsh) & !zshrc_exec_present(ctx, &zsh) {
         AntidoteUpdate::Shell
     } else {
         let mut antidote = zdotdir().join(".antidote").require()?;
@@ -74,6 +77,41 @@ pub fn run_antidote(ctx: &ExecutionContext) -> Result<()> {
             .arg(&antidote)
             .status_checked(),
     }
+}
+
+// Find if any "exec" commands are run in the .zshrc
+// exec is used by proxy programs like powerlevel11k to add global features to the terminal
+// The normal methods will break the update process and hang in an empty shell, never executing antidote.
+fn zshrc_exec_present(ctx: &ExecutionContext, zsh: &Path) -> bool {
+    ctx.execute(zsh)
+        .always()
+        // If there are any other commands that break antidote, add them to the grep
+        .args(["--no-rcs", "-i", "-c", "grep -Fxq \"exec\" \"$HOME/.zshrc\" || true"])
+        .status_checked()
+        .is_ok()
+}
+
+// since .zshrc is disabled, find the antidote.zsh plugin manually
+// This is currently the best way i can think of doing this, but it works.
+// If someone has a more elegant solution feel free to change it.
+fn find_antidote_manual() -> Option<PathBuf> {
+    let mut candidates = Vec::new();
+
+    // Homebrew
+    if let Ok(brew_prefix) = env::var("HOMEBREW_PREFIX") {
+        candidates.push(PathBuf::from(brew_prefix).join("opt/antidote/share/antidote/antidote.zsh"));
+    }
+    candidates.push(PathBuf::from("/opt/homebrew/opt/antidote/share/antidote/antidote.zsh"));
+    candidates.push(PathBuf::from("/usr/local/opt/antidote/share/antidote/antidote.zsh"));
+    candidates.push(PathBuf::from(
+        "/home/linuxbrew/.linuxbrew/opt/antidote/share/antidote/antidote.zsh",
+    ));
+
+    // Common Linux locations
+    candidates.push(PathBuf::from("/usr/share/zsh-antidote/antidote.zsh"));
+    candidates.push(PathBuf::from("/usr/share/zsh/plugins/antidote/antidote.zsh"));
+
+    candidates.into_iter().find(|p| p.is_file())
 }
 
 fn antidote_available_in_shell(ctx: &ExecutionContext, zsh: &Path) -> bool {
