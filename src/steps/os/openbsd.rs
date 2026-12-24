@@ -17,7 +17,7 @@ fn is_openbsd_current() -> Result<bool> {
 }
 
 pub fn upgrade_openbsd(ctx: &ExecutionContext) -> Result<()> {
-    print_separator(t!("OpenBSD Update"));
+    print_separator(t!("OpenBSD update"));
 
     let sudo = ctx.require_sudo()?;
 
@@ -31,7 +31,7 @@ pub fn upgrade_openbsd(ctx: &ExecutionContext) -> Result<()> {
 }
 
 pub fn upgrade_packages(ctx: &ExecutionContext) -> Result<()> {
-    print_separator(t!("OpenBSD Packages"));
+    print_separator(t!("OpenBSD packages"));
 
     let sudo = ctx.require_sudo()?;
 

@@ -452,7 +452,7 @@ pub fn run_brew_cask(ctx: &ExecutionContext, variant: BrewVariant) -> Result<()>
         }
     }
 
-    print_separator(format!("{} - Cask", brew.step_title()));
+    print_separator(format!("{} - cask", brew.step_title()));
 
     let cask_upgrade_exists = brew
         .execute(ctx)?
@@ -689,7 +689,7 @@ pub fn run_nix(ctx: &ExecutionContext) -> Result<()> {
 
     // nix-channel might not be available and isn't always necessary to perform profile updates
     let nix_channel_result = if let Ok(nix_channel) = require("nix-channel") {
-        print_separator("Nix Channels");
+        print_separator("Nix channels");
         ctx.execute(nix_channel).arg("--update").status_checked()
     } else {
         Ok(())
@@ -700,7 +700,7 @@ pub fn run_nix(ctx: &ExecutionContext) -> Result<()> {
         if let Err(e) = nix_channel_result {
             warn!("`nix-channel --update` failed: {e}");
         }
-        print_separator("Nix Profiles");
+        print_separator("Nix profiles");
         let mut command = match &get_symlink_sudo_user(profile_path) {
             None => ctx.execute(nix),
             Some(user) => {
@@ -1096,7 +1096,7 @@ pub fn run_sdkman(ctx: &ExecutionContext) -> Result<()> {
 pub fn run_bun_packages(ctx: &ExecutionContext) -> Result<()> {
     let bun = require("bun")?;
 
-    print_separator(t!("Bun Packages"));
+    print_separator(t!("Bun packages"));
 
     let mut package_json: PathBuf = var("BUN_INSTALL").map_or_else(|_| HOME_DIR.join(".bun"), PathBuf::from);
     package_json.push("install/global/package.json");
@@ -1186,7 +1186,7 @@ pub fn shutdown(ctx: &ExecutionContext) -> Result<()> {
 pub fn run_install_release(ctx: &ExecutionContext) -> Result<()> {
     let ir = require("install-release")?;
 
-    print_separator("Install Release");
+    print_separator("Install release");
 
     ctx.execute(&ir)
         .arg("upgrade")

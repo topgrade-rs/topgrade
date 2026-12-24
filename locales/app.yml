@@ -162,8 +162,8 @@ _version: 2
   zh_TW: "正在更新模組..."
   de: "Module werden aktualisiert..."
   ko: "모듈 업데이트 중..."
-"PowerShell Modules Update":
-  en: "PowerShell Modules Update"
+"PowerShell modules update":
+  en: "PowerShell modules update"
   lt: "PowerShell modulių atnaujinimas"
   es: "Actualización de módulos PowerShell"
   fr: "Mise à jour des modules PowerShell"
@@ -501,8 +501,8 @@ _version: 2
   zh_TW: "Topgrade 執行成功"
   de: "Topgrade wurde erfolgreich beendet"
   ko: "Topgrade가 성공적으로 완료되었습니다"
-"Topgrade {version_str} Breaking Changes":
-  en: "Topgrade %{version_str} Breaking Changes"
+"Topgrade {version_str} breaking changes":
+  en: "Topgrade %{version_str} breaking changes"
   lt: "Topgrade %{version_str} esminiai pakeitimai"
   es: "Topgrade %{version_str} Cambios Importantes"
   fr: "Topgrade %{version_str} Changements Cassants"
@@ -600,8 +600,8 @@ _version: 2
   zh_TW: "%{step_name} 失敗"
   de: "%{step_name} fehlgeschlagen"
   ko: "%{step_name} 실패"
-"DragonFly BSD Packages":
-  en: "DragonFly BSD Packages"
+"DragonFly BSD packages":
+  en: "DragonFly BSD packages"
   lt: "DragonFly BSD paketai"
   es: "Paquetes BSD de DragonFly"
   fr: "Paquets DragonFly BSD"
@@ -609,8 +609,8 @@ _version: 2
   zh_TW: "DragonFly BSD 套件"
   de: "DragonFly BSD Pakete"
   ko: "DragonFly BSD 패키지"
-"DragonFly BSD Audit":
-  en: "DragonFly BSD Audit"
+"DragonFly BSD audit":
+  en: "DragonFly BSD audit"
   lt: "DragonFly BSD auditas"
   es: "Auditoría de DragonFly BSD"
   fr: "Audit de DragonFly BSD"
@@ -618,8 +618,8 @@ _version: 2
   zh_TW: "DragonFly BSD 審查"
   de: "DragonFly BSD Audit"
   ko: "DragonFly BSD 감사"
-"FreeBSD Update":
-  en: "FreeBSD Update"
+"FreeBSD update":
+  en: "FreeBSD update"
   lt: "FreeBSD atnaujinimas"
   es: "Actualización de FreeBSD"
   fr: "Mise à jour de FreeBSD"
@@ -627,8 +627,8 @@ _version: 2
   zh_TW: "FreeBSD 更新"
   de: "FreeBSD Update"
   ko: "FreeBSD 업데이트"
-"FreeBSD Packages":
-  en: "FreeBSD Packages"
+"FreeBSD packages":
+  en: "FreeBSD packages"
   lt: "FreeBSD paketai"
   es: "Paquetes FreeBSD"
   fr: "Paquets FreeBSD"
@@ -636,8 +636,8 @@ _version: 2
   zh_TW: "FreeBSD 套件"
   de: "FreeBSD Pakete"
   ko: "FreeBSD 패키지"
-"FreeBSD Audit":
-  en: "FreeBSD Audit"
+"FreeBSD audit":
+  en: "FreeBSD audit"
   lt: "FreeBSD auditas"
   es: "Auditoría FreeBSD"
   fr: "Audit de FreeBSD"
@@ -699,8 +699,8 @@ _version: 2
   zh_TW: "fwupdmgr 找到了韌體更新，但設定中已停用自動套用。執行 'fwupdmgr update' 手動更新韌體。"
   de: "fwupdmgr hat Firmware-Updates gefunden, aber deren Anwendung ist in der Konfiguration deaktiviert. Führen Sie 'fwupdmgr update' aus, um die Firmware manuell zu aktualisieren."
   ko: "fwupdmgr가 펌웨어 업데이트를 발견했지만, 설정에서 적용이 비활성화되어 있습니다. 펌웨어를 수동으로 업데이트하려면 'fwupdmgr update'를 실행하세요."
-"Flatpak System Packages":
-  en: "Flatpak System Packages"
+"Flatpak system packages":
+  en: "Flatpak system packages"
   lt: "Flatpak sistemos paketai"
   es: "Paquetes del sistema Flatpak"
   fr: "Paquets système Flatpak"
@@ -708,8 +708,8 @@ _version: 2
   zh_TW: "Flatpak 系統套件"
   de: "Flatpak Systempakete"
   ko: "Flatpak 시스템 패키지"
-"Flatpak User Packages":
-  en: "Flatpak User Packages"
+"Flatpak user packages":
+  en: "Flatpak user packages"
   lt: "Flatpak vartotojo paketai"
   es: "Paquetes de usuario de Flatpak"
   fr: "Paquets utilisateur Flatpak"
@@ -789,8 +789,8 @@ _version: 2
   zh_TW: "macOS 系統更新"
   de: "macOS Systemupdate"
   ko: "macOS 시스템 업데이트"
-"OpenBSD Update":
-  en: "OpenBSD Update"
+"OpenBSD update":
+  en: "OpenBSD update"
   lt: "OpenBSD atnaujinimas"
   es: "Actualización de OpenBSD"
   fr: "Mise à jour d'OpenBSD"
@@ -798,8 +798,8 @@ _version: 2
   zh_TW: "OpenBSD 更新"
   de: "OpenBSD Update"
   ko: "OpenBSD 업데이트"
-"OpenBSD Packages":
-  en: "OpenBSD Packages"
+"OpenBSD packages":
+  en: "OpenBSD packages"
   lt: "OpenBSD paketai"
   es: "Paquetes OpenBSD"
   fr: "Paquets OpenBSD"
@@ -942,8 +942,8 @@ _version: 2
   zh_TW: "pyenv 不是 git 來源"
   de: "pyenv ist kein Git-Repository"
   ko: "pyenv가 git 저장소가 아닙니다"
-"Bun Packages":
-  en: "Bun Packages"
+"Bun packages":
+  en: "Bun packages"
   lt: "Bun paketai"
   es: "Paquetes Bun"
   fr: "Paquets Bun"
@@ -1086,8 +1086,8 @@ _version: 2
   zh_TW: "尚未安裝全域 dotnet 工具"
   de: "Keine globalen dotnet-Tools installiert"
   ko: "설치된 dotnet 전역 도구가 없습니다"
-"Racket Package Manager":
-  en: "Racket Package Manager"
+"Racket package manager":
+  en: "Racket package manager"
   lt: "Racket paketų tvarkyklė"
   es: "Administrador de paquetes Racket"
   fr: "Gestionnaire de paquets Racket"
@@ -1104,8 +1104,8 @@ _version: 2
   zh_TW: "GH 失敗"
   de: "GH fehlgeschlagen"
   ko: "GH 실패"
-"GitHub CLI Extensions":
-  en: "GitHub CLI Extensions"
+"GitHub CLI extensions":
+  en: "GitHub CLI extensions"
   lt: "GitHub CLI plėtiniai"
   es: "Extensiones de GitHub CLI"
   fr: "Extensions de GitHub CLI"
@@ -1113,8 +1113,8 @@ _version: 2
   zh_TW: "GitHub CLI 擴充功能"
   de: "GitHub CLI-Erweiterungen"
   ko: "GitHub CLI 확장"
-"Julia Packages":
-  en: "Julia Packages"
+"Julia packages":
+  en: "Julia packages"
   lt: "Julia paketai"
   es: "Paquetes Julia"
   fr: "Paquets Julia"
@@ -1122,8 +1122,8 @@ _version: 2
   zh_TW: "Julia 套件"
   de: "Julia-Pakete"
   ko: "Julia 패키지"
-"Update ClamAV Database (FreshClam)":
-  en: "Update ClamAV Database (FreshClam)"
+"Update ClamAV database (FreshClam)":
+  en: "Update ClamAV database (FreshClam)"
   lt: "Atnaujinti ClamAV duomenų bazę (FreshClam)"
   es: "Actualizando base de datos ClamAV (FreshClam)"
   fr: "Mise à jour de la base de données ClamAV (FreshClam)"
@@ -1203,8 +1203,8 @@ _version: 2
   zh_TW: "Performant Node Package Manager（pnpm）"
   de: "Performanter Node Package Manager (pnpm)"
   ko: "Performant Node 패키지 관리자"
-"Yarn Package Manager":
-  en: "Yarn Package Manager"
+"Yarn package manager":
+  en: "Yarn package manager"
   lt: "Yarn paketų tvarkyklė"
   es: "Administrador de paquetes Yarn"
   fr: "Gestionnaire de paquets Yarn"
@@ -1656,8 +1656,8 @@ _version: 2
   zh_TW: "`%{step}` 步驟已棄用"
   de: "Der Schritt `%{step}` ist veraltet"
   ko: "`%{step}` 단계는 더 이상 사용되지 않습니다"
-"System Manuals":
-  en: "System Manuals"
+"System manuals":
+  en: "System manuals"
   lt: "Sistemos Vadovai"
   es: "Manuales del Sistema"
   fr: "Manuels du Système"
@@ -1665,8 +1665,8 @@ _version: 2
   zh_TW: "系統手冊"
   de: "Systemhandbücher"
   ko: "시스템 매뉴얼"
-"User Manuals":
-  en: "User Manuals"
+"User manuals":
+  en: "User manuals"
   lt: "Vartotojo Vadovai"
   es: "Manuales de Usuario"
   fr: "Manuels de l'utilisateur"

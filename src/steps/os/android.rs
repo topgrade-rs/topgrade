@@ -10,7 +10,7 @@ use color_eyre::eyre::OptionExt;
 pub fn upgrade_packages(ctx: &ExecutionContext) -> Result<()> {
     let pkg = which_one(["nala", "pkg"])?.ok_or_eyre("Expected `nala` or `pkg` to be available")?;
 
-    print_separator("Termux Packages");
+    print_separator("Termux packages");
 
     let is_nala = pkg.ends_with("nala");
 
