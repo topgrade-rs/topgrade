@@ -3,7 +3,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::process::{Output, Stdio};
 
-use color_eyre::eyre::Context;
+use color_eyre::eyre::WrapErr;
 use color_eyre::eyre::{Result, eyre};
 use console::style;
 use futures::stream::{FuturesUnordered, StreamExt, iter};

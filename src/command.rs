@@ -5,7 +5,7 @@ use std::process::Child;
 use std::process::{Command, ExitStatus, Output};
 
 use color_eyre::eyre;
-use color_eyre::eyre::Context;
+use color_eyre::eyre::WrapErr;
 use color_eyre::eyre::eyre;
 
 use crate::error::TopgradeError;
@@ -164,7 +164,7 @@ impl CommandExt for Command {
         #[expect(clippy::disallowed_methods)]
         let output = self
             .output()
-            .with_context(|| format!("Failed to execute `{command}`"))?;
+            .wrap_err_with(|| format!("Failed to execute `{command}`"))?;
 
         if succeeded(&output).is_ok() {
             Ok(output)
@@ -185,7 +185,7 @@ impl CommandExt for Command {
             let (program, _) = get_program_and_args(self);
             let err = TopgradeError::ProcessFailedWithOutput(program, output.status, stderr.into_owned());
 
-            let ret = Err(err).with_context(|| message);
+            let ret = Err(err).wrap_err(message);
             debug!("Command failed: {ret:?}");
             ret
         }
@@ -193,19 +193,20 @@ impl CommandExt for Command {
 
     fn status_checked_with(&mut self, succeeded: impl Fn(ExitStatus) -> Result<(), ()>) -> eyre::Result<()> {
         let command = log(self);
-        let message = format!("Failed to execute `{command}`");
 
         // This is where we implement `status_checked`, which is what we prefer to use instead of
         // `status`, so we allow `Command::status` here.
         #[expect(clippy::disallowed_methods)]
-        let status = self.status().with_context(|| message.clone())?;
+        let status = self
+            .status()
+            .wrap_err_with(|| format!("Failed to execute `{command}`"))?;
 
         if succeeded(status).is_ok() {
             Ok(())
         } else {
             let (program, _) = get_program_and_args(self);
             let err = TopgradeError::ProcessFailed(program, status);
-            let ret = Err(err).with_context(|| format!("Command failed: `{command}`"));
+            let ret = Err(err).wrap_err(format!("Command failed: `{command}`"));
             debug!("Command failed: {ret:?}");
             ret
         }
@@ -213,13 +214,12 @@ impl CommandExt for Command {
 
     fn spawn_checked(&mut self) -> eyre::Result<Self::Child> {
         let command = log(self);
-        let message = format!("Failed to execute `{command}`");
 
         // This is where we implement `spawn_checked`, which is what we prefer to use instead of
         // `spawn`, so we allow `Command::spawn` here.
         #[expect(clippy::disallowed_methods)]
         {
-            self.spawn().with_context(|| message.clone())
+            self.spawn().wrap_err_with(|| format!("Failed to execute `{command}`"))
         }
     }
 }

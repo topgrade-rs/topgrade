@@ -5,4 +5,6 @@ disallowed-methods = [
     { path = "std::process::Command::status", reason = "Use `status_checked`" },
     { path = "which::which", reason = "Use `utils::which`" },
     { path = "which::which_all", reason = "Use `utils::which`" },
+    { path = "eyre::WrapErr::context", reason = "Use `wrap_err` (or `wrap_err_with` for non-trivial messages)" },
+    { path = "eyre::WrapErr::with_context", reason = "Use `wrap_err_with` (or `wrap_err` for cheap/static messages)" },
 ]
