@@ -3,8 +3,8 @@ use std::io;
 use std::io::Write;
 use std::path::Path;
 
-use color_eyre::eyre::Context;
 use color_eyre::eyre::Result;
+use color_eyre::eyre::WrapErr;
 use color_eyre::eyre::{OptionExt, bail};
 use tracing::{debug, error, warn};
 use wildmatch::WildMatch;
@@ -221,7 +221,7 @@ pub fn run_containers(ctx: &ExecutionContext) -> Result<()> {
         );
     }
 
-    let containers = list_containers(ctx, &crt).context("Failed to list Docker containers")?;
+    let containers = list_containers(ctx, &crt).wrap_err("Failed to list Docker containers")?;
     debug!("Containers to inspect: {:?}", containers);
 
     for container in &containers {

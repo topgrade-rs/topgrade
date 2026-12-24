@@ -10,7 +10,7 @@ use std::{env, fmt, fs};
 use clap::{Parser, ValueEnum};
 use clap_complete::Shell;
 use color_eyre::eyre::Result;
-use color_eyre::eyre::{Context, OptionExt};
+use color_eyre::eyre::{OptionExt, WrapErr};
 use etcetera::base_strategy::BaseStrategy;
 use indexmap::IndexMap;
 use merge2::Merge;
@@ -841,7 +841,7 @@ impl ConfigFile {
         let config_path = Self::ensure()?.0;
         debug!("Editing config file: {:?}", config_path);
 
-        edit::edit_file(&config_path).context("Failed to open configuration file editor")
+        edit::edit_file(&config_path).wrap_err("Failed to open configuration file editor")
     }
 
     /// [Misc] was added later, here we check if it is present in the config file and add it if not
@@ -1327,7 +1327,7 @@ impl Config {
             //
             //     Caused by:
             //         missing closing quote
-            .with_context(|| format!("Failed to parse `tmux_arguments`: `{args}`"))
+            .wrap_err_with(|| format!("Failed to parse `tmux_arguments`: `{args}`"))
     }
 
     /// Prompt for a key before exiting

@@ -1,6 +1,6 @@
-use color_eyre::eyre::Context;
 use color_eyre::eyre::OptionExt;
 use color_eyre::eyre::Result;
+use color_eyre::eyre::WrapErr;
 use color_eyre::eyre::{bail, eyre};
 use etcetera::BaseStrategy;
 use ini::Ini;

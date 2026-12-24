@@ -1,5 +1,5 @@
-use color_eyre::eyre::Context;
 use color_eyre::eyre::Result;
+use color_eyre::eyre::WrapErr;
 use color_eyre::eyre::{OptionExt, bail, eyre};
 #[cfg(unix)]
 use etcetera::BaseStrategy;
@@ -915,7 +915,7 @@ fn run_vscode_compatible(variant: VSCodeVariant, ctx: &ExecutionContext) -> Resu
         &variant.extensions_root(HOME_DIR.as_path(), configured_root.as_deref()),
         dry_run,
     )
-    .wrap_err(format!("Failed to clean obsolete {name} extensions"))?;
+    .wrap_err_with(|| format!("Failed to clean obsolete {name} extensions"))?;
 
     Ok(())
 }
@@ -1755,7 +1755,7 @@ pub fn run_dotnet_upgrade(ctx: &ExecutionContext) -> Result<()> {
         ctx.execute(&dotnet)
             .args(["tool", "update", package_name, "--global"])
             .status_checked()
-            .with_context(|| format!("Failed to update .NET package {package_name:?}"))?;
+            .wrap_err_with(|| format!("Failed to update .NET package {package_name:?}"))?;
     }
 
     Ok(())
@@ -1905,12 +1905,12 @@ pub fn run_helix_grammars(ctx: &ExecutionContext) -> Result<()> {
     ctx.execute(&helix)
         .args(["--grammar", "fetch"])
         .status_checked()
-        .with_context(|| "Failed to download helix grammars!")?;
+        .wrap_err("Failed to download helix grammars!")?;
 
     ctx.execute(&helix)
         .args(["--grammar", "build"])
         .status_checked()
-        .with_context(|| "Failed to build helix grammars!")?;
+        .wrap_err("Failed to build helix grammars!")?;
 
     Ok(())
 }
@@ -2096,15 +2096,11 @@ pub fn run_freshclam(ctx: &ExecutionContext) -> Result<()> {
     debug!("`freshclam` (without sudo) resulted in error: {:?}", output);
     let sudo = ctx.require_sudo()?;
 
-    match sudo.execute(ctx, freshclam)?.status_checked() {
-        Ok(()) => Ok(()), // Success! The output of only the sudo'ed process is written.
-        Err(err) => {
-            // Error! We add onto the error the output of running without sudo for more information.
-            Err(err.wrap_err(format!(
-                "Running `freshclam` with sudo failed as well as running without sudo. Output without sudo: {output:?}"
-            )))
-        }
-    }
+    // On success, the output of only the sudo'ed process is written.
+    // On error, add the output of running without sudo for more information.
+    sudo.execute(ctx, freshclam)?.status_checked().wrap_err_with(|| {
+        format!("Running `freshclam` with sudo failed as well as running without sudo. Output without sudo: {output:?}")
+    })
 }
 
 /// Involve `pio upgrade` to update PlatformIO core.
@@ -2790,9 +2786,9 @@ pub fn run_claude_code_plugins(ctx: &ExecutionContext) -> Result<()> {
 
     // The list was reported cut at 64 KiB when read from a pipe, so it goes through a file:
     // https://github.com/topgrade-rs/topgrade/pull/2062#issuecomment-4703754240
-    let temp_dir = tempdir().context("Failed to create temp dir for `claude plugin list`")?;
+    let temp_dir = tempdir().wrap_err("Failed to create temp dir for `claude plugin list`")?;
     let json_path = temp_dir.path().join("plugins.json");
-    let json_file = fs::File::create(&json_path).context("Failed to create temp file for `claude plugin list`")?;
+    let json_file = fs::File::create(&json_path).wrap_err("Failed to create temp file for `claude plugin list`")?;
 
     ctx.execute(&claude)
         .args(["plugin", "list", "--json"])
@@ -2800,7 +2796,7 @@ pub fn run_claude_code_plugins(ctx: &ExecutionContext) -> Result<()> {
         .output_checked()?;
 
     let plugins: Vec<ClaudePlugin> = serde_json::from_reader(std::io::BufReader::new(
-        fs::File::open(&json_path).context("Failed to read `claude plugin list --json` output")?,
+        fs::File::open(&json_path).wrap_err("Failed to read `claude plugin list --json` output")?,
     ))
     .wrap_err_with(|| {
         output_changed_message!(
@@ -2991,7 +2987,7 @@ fn ollama_serve(ctx: &ExecutionContext, ollama: &Path) -> Result<ExecutorChild> 
         .arg("serve")
         .stdin(std::process::Stdio::null())
         .spawn()
-        .context("Failed to start Ollama server")
+        .wrap_err("Failed to start Ollama server")
 }
 
 struct OllamaServer(Option<ExecutorChild>);

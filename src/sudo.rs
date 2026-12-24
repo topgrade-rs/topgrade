@@ -5,8 +5,8 @@ use std::path::PathBuf;
 
 #[cfg(windows)]
 use color_eyre::eyre;
-use color_eyre::eyre::Context;
 use color_eyre::eyre::Result;
+use color_eyre::eyre::WrapErr;
 #[cfg(windows)]
 use color_eyre::eyre::eyre;
 use itertools::Itertools;
