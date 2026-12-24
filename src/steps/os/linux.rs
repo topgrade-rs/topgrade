@@ -867,7 +867,28 @@ fn dnf_runs_needrestart(ctx: &ExecutionContext) -> Result<bool> {
 }
 
 pub fn run_needrestart(ctx: &ExecutionContext) -> Result<()> {
-    let needrestart = require("needrestart")?;
+    let Some(needrestart) = which("needrestart")? else {
+        // Fedora and other dnf-based systems don't ship `needrestart` by default,
+        // but `dnf needs-restarting -r` gives the same answer.
+        if let Some(dnf) = which("dnf")? {
+            print_separator(t!("Check for needed restarts"));
+
+            let sudo = ctx.require_sudo()?;
+            // Exit code 1 means a reboot is required; the output already says so,
+            // so it is not a failure of this step.
+            sudo.execute(ctx, &dnf)?
+                .args(["needs-restarting", "-r", "--disablerepo=*"])
+                .status_checked_with_codes(&[1])?;
+
+            return Ok(());
+        }
+
+        return Err(SkipStep(String::from(t!(
+            "Cannot find any of {binary_names} in PATH",
+            binary_names = "\"needrestart\", \"dnf\""
+        )))
+        .into());
+    };
 
     // `needrestart` should be skipped if system update will run and its hooks exist
     const HOOKS: &[&str] = &[
