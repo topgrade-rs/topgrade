@@ -2701,6 +2701,38 @@ pub fn run_yazi(ctx: &ExecutionContext) -> Result<()> {
     ctx.execute(ya).args(["pkg", "upgrade"]).status_checked()
 }
 
+pub fn run_yt_dlp(ctx: &ExecutionContext) -> Result<()> {
+    let yt_dlp = require("yt-dlp")?;
+
+    print_separator("yt-dlp");
+
+    let output = ctx.execute(&yt_dlp).arg("-U").output()?;
+    let output = match output {
+        ExecutorOutput::Wet(wet) => wet,
+        ExecutorOutput::Dry => return Ok(()),
+    };
+
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+
+    if stderr.contains("You installed yt-dlp with")
+        || stderr.contains("You installed yt-dlp from")
+        || stdout.contains("You installed yt-dlp with")
+        || stdout.contains("You installed yt-dlp from")
+    {
+        return Err(SkipStep("yt-dlp is managed by an external package manager".to_string()).into());
+    }
+
+    std::io::stdout().lock().write_all(&output.stdout)?;
+    std::io::stderr().lock().write_all(&output.stderr)?;
+
+    if !output.status.success() {
+        return Err(StepFailed.into());
+    }
+
+    Ok(())
+}
+
 #[derive(Deserialize)]
 struct TypstInfo {
     build: TypstBuild,
