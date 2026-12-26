@@ -184,6 +184,7 @@ pub enum Step {
     Stew,
     System,
     Tailscale,
+    Tart,
     Tldr,
     Tlmgr,
     Tmux,
@@ -730,6 +731,11 @@ impl Step {
                 #[cfg(any(target_os = "windows", target_os = "macos"))]
                 runner.execute(*self, "Tailscale", || generic::run_tailscale(ctx))?
             }
+            Tart =>
+            {
+                #[cfg(target_os = "macos")]
+                runner.execute(*self, "Tart", || macos::run_tart(ctx))?
+            }
             Tldr => runner.execute(*self, "tldr", || generic::run_tldr(ctx))?,
             Tlmgr => runner.execute(*self, "tlmgr", || generic::run_tlmgr_update(ctx))?,
             Tmux =>
@@ -997,6 +1003,7 @@ pub(crate) fn default_steps() -> Vec<Step> {
         Aqua,
         Bun,
         Ollama,
+        Tart,
         Zigup,
         JetbrainsToolbox,
         AndroidStudio,
