@@ -7,6 +7,7 @@ use ini::Ini;
 use regex::Regex;
 use rust_i18n::t;
 use semver::Version;
+use serde::Deserialize;
 use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::os::unix::fs::MetadataExt;
@@ -1093,13 +1094,85 @@ pub fn run_sdkman(ctx: &ExecutionContext) -> Result<()> {
     Ok(())
 }
 
+#[derive(Deserialize)]
+struct Bunfig {
+    install: Option<BunfigInstall>,
+}
+
+#[derive(Deserialize)]
+struct BunfigInstall {
+    #[serde(rename = "globalDir")]
+    global_dir: Option<String>,
+}
+
+fn expand_tilde(value: &str) -> PathBuf {
+    PathBuf::from(shellexpand::tilde(value).into_owned())
+}
+
+/// Reads `[install] globalDir` from the global bunfig file.
+///
+/// Project-level `bunfig.toml` files are ignored by Bun for this setting.
+fn bunfig_global_dir() -> Option<PathBuf> {
+    let config_home = var("XDG_CONFIG_HOME")
+        .ok()
+        .filter(|value| !value.is_empty())
+        .map(|value| expand_tilde(&value))
+        .filter(|path| path.is_absolute());
+    let bunfig_path = config_home
+        .unwrap_or_else(|| HOME_DIR.to_path_buf())
+        .join(".bunfig.toml");
+
+    let contents = fs::read_to_string(&bunfig_path).ok()?;
+    let bunfig: Bunfig = toml::from_str(&contents).ok()?;
+    let global_dir = bunfig.install?.global_dir?;
+    let global_dir = global_dir.trim();
+    if global_dir.is_empty() {
+        return None;
+    }
+    let global_dir = expand_tilde(global_dir);
+
+    if global_dir.is_absolute() {
+        Some(global_dir)
+    } else {
+        bunfig_path.parent().map(|parent| parent.join(global_dir))
+    }
+}
+
+/// Mirrors Bun's `open_global_dir` resolution order.
+///
+/// <https://github.com/oven-sh/bun/blob/main/src/install/PackageManager/PackageManagerOptions.rs>
+fn bun_global_dir() -> PathBuf {
+    if let Some(dir) = var("BUN_INSTALL_GLOBAL_DIR").ok().filter(|dir| !dir.is_empty()) {
+        return expand_tilde(&dir);
+    }
+
+    if let Some(dir) = bunfig_global_dir() {
+        return dir;
+    }
+
+    if let Some(bun_install) = var("BUN_INSTALL").ok().filter(|dir| !dir.is_empty()) {
+        let bun_install = expand_tilde(&bun_install);
+        if bun_install.is_absolute() {
+            return bun_install.join("install/global");
+        }
+    }
+
+    let base = var("XDG_CACHE_HOME")
+        .ok()
+        .filter(|dir| !dir.is_empty())
+        .map(|dir| expand_tilde(&dir))
+        .filter(|dir| dir.is_absolute())
+        .unwrap_or_else(|| HOME_DIR.to_path_buf());
+
+    base.join(".bun/install/global")
+}
+
 pub fn run_bun_packages(ctx: &ExecutionContext) -> Result<()> {
     let bun = require("bun")?;
 
     print_separator(t!("Bun Packages"));
 
-    let mut package_json: PathBuf = var("BUN_INSTALL").map_or_else(|_| HOME_DIR.join(".bun"), PathBuf::from);
-    package_json.push("install/global/package.json");
+    let package_json = bun_global_dir().join("package.json");
 
     if !package_json.exists() {
         println!("{}", t!("No global packages installed"));
