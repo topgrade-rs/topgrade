@@ -1149,6 +1149,15 @@ _version: 2
   zh_TW: "沒有來源可以拉取"
   de: "Keine Repositories zum Abrufen"
   ko: "풀(pull)할 저장소가 없습니다"
+"No tagged Tart images to pull":
+  en: "No tagged Tart images to pull"
+  lt: "Nėra pažymėtų Tart atvaizdų, kuriuos būtų galima atsisiųsti"
+  es: "No hay imágenes de Tart etiquetadas para descargar"
+  fr: "Aucune image Tart étiquetée à télécharger"
+  zh_CN: "没有可拉取的带标签的 Tart 镜像"
+  zh_TW: "沒有可拉取的帶標籤的 Tart 映像檔"
+  de: "Keine getaggten Tart-Images zum Herunterladen"
+  ko: "가져올 태그된 Tart 이미지가 없습니다"
 "Git repositories":
   en: "Git repositories"
   lt: "Git saugyklos"

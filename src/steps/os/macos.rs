@@ -283,7 +283,7 @@ pub fn run_tart(ctx: &ExecutionContext) -> Result<()> {
         .output_checked_utf8()?;
     let images = tart_tagged_images(&list.stdout);
     if images.is_empty() {
-        return Err(SkipStep("No tagged Tart images to pull".to_string()).into());
+        return Err(SkipStep(t!("No tagged Tart images to pull").to_string()).into());
     }
 
     print_separator("Tart");
