@@ -3326,3 +3326,35 @@ pub fn run_nono_packs(ctx: &ExecutionContext) -> Result<()> {
 
     ctx.execute(nono).arg("update").status_checked()
 }
+
+pub fn run_youtube_dl(ctx: &ExecutionContext) -> Result<()> {
+    let youtube_dl = require("youtube-dl")?;
+
+    let output = ctx.execute(&youtube_dl).arg("-U").output()?;
+    let output = match output {
+        ExecutorOutput::Wet(wet) => wet,
+        ExecutorOutput::Dry => {
+            print_separator("youtube-dl");
+            return Ok(());
+        }
+    };
+
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+
+    if stdout.contains("It looks like you installed youtube-dl with")
+        || stderr.contains("It looks like you installed youtube-dl with")
+    {
+        return Err(SkipStep("youtube-dl is managed by an external package manager".to_string()).into());
+    }
+
+    print_separator("youtube-dl");
+    std::io::stdout().lock().write_all(&output.stdout)?;
+    std::io::stderr().lock().write_all(&output.stderr)?;
+
+    if !output.status.success() {
+        return Err(StepFailed.into());
+    }
+
+    Ok(())
+}
