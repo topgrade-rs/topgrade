@@ -1967,7 +1967,7 @@ impl Config {
             .unwrap_or(true)
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", windows))]
     pub fn npm_use_sudo(&self) -> bool {
         self.config_file
             .npm
