@@ -1558,6 +1558,16 @@ _version: 2
   de: "Topgrade sollte nicht als Root ausgeführt werden, es führt Befehle mit sudo oder einem Äquivalent aus, wenn erforderlich."
   ko: "Topgrade는 root로 실행하면 안 됩니다. 필요한 경우 sudo 또는 이에 준하는 방법으로 명령을 실행합니다."
   hu: "A Topgrade nem ajánlott rootként futtatni; szükség esetén sudo vagy azzal egyenértékű eszköz használatával futtatja a parancsokat."
+"Topgrade is running as administrator, so every step runs elevated. Run it without elevation instead: gsudo elevates only the steps that need it, and `pre_sudo = true` keeps that to as few UAC prompts as possible.":
+  en: "Topgrade is running as administrator, so every step runs elevated. Run it without elevation instead: gsudo elevates only the steps that need it, and `pre_sudo = true` keeps that to as few UAC prompts as possible."
+  lt: "Topgrade paleistas kaip administratorius, todėl kiekvienas žingsnis vykdomas su padidintomis teisėmis. Geriau paleiskite jį be padidintų teisių: gsudo suteiks jas tik tiems žingsniams, kuriems jų reikia, o `pre_sudo = true` sumažins UAC užklausimų iki minimumo."
+  es: "Topgrade se está ejecutando como administrador, por lo que cada paso se ejecuta con privilegios elevados. Ejecútelo sin elevación: gsudo eleva solo los pasos que lo necesitan, y `pre_sudo = true` reduce al mínimo las solicitudes de UAC."
+  fr: "Topgrade s'exécute en tant qu'administrateur, donc chaque étape s'exécute avec des privilèges élevés. Exécutez-le plutôt sans élévation : gsudo n'élève que les étapes qui en ont besoin, et `pre_sudo = true` réduit au minimum les invites UAC."
+  zh_CN: "Topgrade 正以管理员身份运行，因此每个步骤都会以提升的权限运行。建议改为以非提升方式运行：gsudo 只会为需要的步骤提升权限，设置 `pre_sudo = true` 可将 UAC 提示减到最少。"
+  zh_TW: "Topgrade 正以系統管理員身分執行，因此每個步驟都會以提升的權限執行。建議改為以非提升方式執行：gsudo 只會為需要的步驟提升權限，設定 `pre_sudo = true` 可將 UAC 提示減到最少。"
+  de: "Topgrade wird als Administrator ausgeführt, daher läuft jeder Schritt mit erhöhten Rechten. Führen Sie es stattdessen ohne erhöhte Rechte aus: gsudo erhöht nur die Schritte, die es benötigen, und mit `pre_sudo = true` bleiben die UAC-Abfragen so wenige wie möglich."
+  ko: "Topgrade가 관리자 권한으로 실행 중이므로 모든 단계가 상승된 권한으로 실행됩니다. 대신 권한 상승 없이 실행하세요. gsudo는 필요한 단계만 권한을 상승시키며, `pre_sudo = true`를 설정하면 UAC 프롬프트를 최소한으로 줄일 수 있습니다."
+  hu: "A Topgrade rendszergazdaként fut, ezért minden lépés emelt jogosultsággal fut. Futtassa inkább emelt jogosultság nélkül: a gsudo csak azokat a lépéseket emeli meg, amelyeknek erre szükségük van, a `pre_sudo = true` beállítással pedig a lehető legkevesebb UAC-kérdés jelenik meg."
 "Could not find sudo":
   en: "Could not find sudo"
   lt: "Nepavyko rasti sudo"
