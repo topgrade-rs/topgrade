@@ -1,4 +1,6 @@
 use std::env;
+#[cfg(windows)]
+use std::fs;
 #[cfg(unix)]
 use std::os::unix::process::CommandExt as _;
 #[cfg(windows)]
@@ -93,12 +95,15 @@ pub fn self_update(ctx: &ExecutionContext) -> Result<()> {
     }
 }
 
-/// Whether `exe` is in a WinGet packages directory, where WinGet puts portable
-/// packages: `%LOCALAPPDATA%\Microsoft\WinGet\Packages` for user installs and
+/// Whether `exe` (after resolving symlinks, such as `WinGet\Links\topgrade.exe`)
+/// is in a WinGet packages directory, where WinGet puts portable packages:
+/// `%LOCALAPPDATA%\Microsoft\WinGet\Packages` for user installs and
 /// `%ProgramFiles%\WinGet\Packages` for machine-wide ones.
 #[cfg(windows)]
 fn is_winget_install(exe: &Path) -> bool {
-    let components: Vec<_> = exe
+    let resolved = fs::canonicalize(exe);
+    let path = resolved.as_deref().unwrap_or(exe);
+    let components: Vec<_> = path
         .components()
         .map(|component| component.as_os_str().to_ascii_lowercase())
         .collect();
@@ -119,6 +124,9 @@ mod tests {
         assert!(is_winget_install(Path::new(
             r"C:\Program Files\WinGet\Packages\topgrade-rs.topgrade_Microsoft.Winget.Source_8wekyb3d8bbwe\topgrade.exe"
         )));
+        assert!(is_winget_install(Path::new(
+            r"\\?\C:\Users\user\AppData\Local\Microsoft\WinGet\Packages\topgrade-rs.topgrade_Microsoft.Winget.Source_8wekyb3d8bbwe\topgrade.exe"
+        )));
     }
 
     #[test]
@@ -130,5 +138,39 @@ mod tests {
         assert!(!is_winget_install(Path::new(
             r"C:\Users\user\Downloads\winget\topgrade.exe"
         )));
+    }
+
+    #[test]
+    fn detects_winget_install_through_symlink() {
+        use std::os::windows::fs::symlink_file;
+
+        let temp = tempfile::tempdir().unwrap();
+        let pkg_dir = temp
+            .path()
+            .join(r"WinGet\Packages\topgrade-rs.topgrade_Microsoft.Winget.Source_8wekyb3d8bbwe");
+        let links_dir = temp.path().join(r"WinGet\Links");
+        let other_dir = temp.path().join("other");
+        fs::create_dir_all(&pkg_dir).unwrap();
+        fs::create_dir_all(&links_dir).unwrap();
+        fs::create_dir_all(&other_dir).unwrap();
+
+        let winget_exe = pkg_dir.join("topgrade.exe");
+        let other_exe = other_dir.join("topgrade.exe");
+        fs::write(&winget_exe, b"").unwrap();
+        fs::write(&other_exe, b"").unwrap();
+
+        let winget_link = links_dir.join("topgrade.exe");
+        if let Err(err) = symlink_file(&winget_exe, &winget_link) {
+            // Creating symlinks on Windows requires Developer Mode or admin privileges (ERROR_PRIVILEGE_NOT_HELD = 1314).
+            if err.raw_os_error() == Some(1314) || err.kind() == std::io::ErrorKind::PermissionDenied {
+                return;
+            }
+            panic!("failed to create symlink: {err}");
+        }
+        let other_link = links_dir.join("other.exe");
+        symlink_file(&other_exe, &other_link).unwrap();
+
+        assert!(is_winget_install(&winget_link));
+        assert!(!is_winget_install(&other_link));
     }
 }
