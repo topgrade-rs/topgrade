@@ -76,7 +76,16 @@ pub fn update_wsl(ctx: &ExecutionContext) -> Result<()> {
 
     print_separator(t!("Update WSL"));
 
-    ctx.execute(wsl)
+    // `wsl --update` asks for elevation itself, and only when there is an update to install.
+    // With an active gsudo cache session (`pre_sudo`), running it through gsudo costs no UAC
+    // prompt, and the update then installs without one too. Otherwise run it as is, because
+    // going through gsudo would add a prompt to every run, even with no update.
+    let mut command = match ctx.sudo() {
+        Some(sudo) if sudo.gsudo_cache_available(ctx.run_type()) => sudo.execute(ctx, &wsl)?,
+        _ => ctx.execute(wsl),
+    };
+
+    command
         .args(["--update"])
         .arg_if(ctx.config().wsl_update_pre_release(), "--pre-release")
         .arg_if(ctx.config().wsl_update_use_web_download(), "--web-download")

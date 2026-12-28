@@ -391,7 +391,7 @@ impl Sudo {
     /// a UAC prompt. `gsudo status <key>` reports a boolean through its exit code, and
     /// `--no-output` keeps it quiet. Never prompts, and runs even in a dry run, where no
     /// cache session was started. Always `false` for other sudo kinds.
-    fn gsudo_cache_available(&self, run_type: RunType) -> bool {
+    pub fn gsudo_cache_available(&self, run_type: RunType) -> bool {
         match (&self.kind, self.path.as_deref()) {
             (SudoKind::Gsudo, Some(path)) => run_type
                 .execute(path)
