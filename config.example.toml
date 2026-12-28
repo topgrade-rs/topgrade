@@ -9,7 +9,8 @@
 # On Unix systems, Topgrade should not be run as root, it
 # will run commands with sudo or equivalent where needed.
 # Set this to true to suppress the warning and confirmation
-# prompt if Topgrade detects it is being run as root.
+# prompt if Topgrade detects it is being run as root
+# (on Windows: the notice when run as administrator with gsudo installed).
 # (default: false)
 # allow_root = false
 

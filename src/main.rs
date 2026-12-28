@@ -233,6 +233,18 @@ fn run() -> Result<()> {
     );
     let mut runner = runner::Runner::new(&ctx);
 
+    // On Windows, running elevated used to be the way to avoid repeated UAC prompts, but it
+    // runs every step as admin. With gsudo, a non-elevated run elevates only the steps that
+    // need it (one prompt with `pre_sudo`), so point that out. This is a notice only, not a
+    // prompt like the root warning above. Not under SSH: an admin's SSH session on Windows
+    // is always elevated, so there's no alternative there.
+    #[cfg(windows)]
+    if !config.allow_root() && elevated && !ctx.under_ssh() && Sudo::new(SudoKind::Gsudo).is_ok() {
+        print_warning(t!(
+            "Topgrade is running as administrator, so every step runs elevated. Run it without elevation instead: gsudo elevates only the steps that need it, and `pre_sudo = true` keeps that to as few UAC prompts as possible."
+        ));
+    }
+
     let mut sudo_elevated = false;
     if let Some(sudo) = ctx.sudo()
         && (config.pre_sudo() || (config.sudo_loop() && sudo.can_refresh()))
