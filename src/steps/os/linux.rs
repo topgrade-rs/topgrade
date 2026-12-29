@@ -179,8 +179,8 @@ impl Distribution {
         }
 
         // Omarchy on Arm keeps Arch Linux ARM's os-release (`ID=archarm`),
-        // so check for an Omarchy install before reading os-release.
-        if PathBuf::from("/usr/share/omarchy").exists() {
+        // so check for the Omarchy binary before reading os-release.
+        if which("omarchy")?.is_some() {
             return Ok(Distribution::Omarchy);
         }
 
