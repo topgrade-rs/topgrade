@@ -304,11 +304,7 @@ impl Step {
                 })?
             }
             Bun => runner.execute(*self, "bun", || generic::run_bun(ctx))?,
-            BunPackages =>
-            {
-                #[cfg(unix)]
-                runner.execute(*self, "bun-packages", || unix::run_bun_packages(ctx))?
-            }
+            BunPackages => runner.execute(*self, "bun-packages", || generic::run_bun_packages(ctx))?,
             Cargo => runner.execute(*self, "cargo", || generic::run_cargo_update(ctx))?,
             Certbot => runner.execute(*self, "Certbot", || generic::run_certbot(ctx))?,
             Chezmoi => runner.execute(*self, "chezmoi", || generic::run_chezmoi_update(ctx))?,
