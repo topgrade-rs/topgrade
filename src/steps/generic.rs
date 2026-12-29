@@ -3312,11 +3312,41 @@ pub fn run_tailscale(ctx: &ExecutionContext) -> Result<()> {
 
     print_separator("Tailscale");
 
+    // `tailscale update` needs sudo, which means a UAC prompt on Windows and a password
+    // prompt on macOS, even when Tailscale is already up to date. Checking the version
+    // first doesn't need elevation, so the prompt only appears when there is an update.
+    // If the check fails, run `tailscale update` anyway.
+    let update_available = ctx
+        .execute(&tailscale)
+        .always()
+        .args(["version", "--upstream", "--json"])
+        .output_checked_utf8()
+        .and_then(|output| {
+            let version: TailscaleVersion = serde_json::from_str(&output.stdout)?;
+            Ok(Version::parse(&version.major_minor_patch)? < Version::parse(&version.upstream)?)
+        })
+        .unwrap_or_else(|e| {
+            debug!("Could not check for a Tailscale update, running `tailscale update` anyway: {e:?}");
+            true
+        });
+    if !update_available {
+        println!("{}", t!("Up-to-date"));
+        return Ok(());
+    }
+
     let sudo = ctx.require_sudo()?;
     sudo.execute(ctx, &tailscale)?
         .arg("update")
         .arg_if(ctx.config().yes(Step::Tailscale), "--yes")
         .status_checked()
+}
+
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct TailscaleVersion {
+    major_minor_patch: String,
+    upstream: String,
 }
 
 pub fn run_nono_packs(ctx: &ExecutionContext) -> Result<()> {
