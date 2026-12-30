@@ -9,7 +9,7 @@ use crate::WINDOWS_DIRS;
 #[cfg(unix)]
 use crate::XDG_DIRS;
 use crate::terminal::{print_separator, prompt_yesno};
-use color_eyre::eyre::{Context, Result};
+use color_eyre::eyre::{Result, WrapErr};
 use etcetera::base_strategy::BaseStrategy;
 use rust_i18n::t;
 use semver::Version;
