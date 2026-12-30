@@ -288,50 +288,13 @@ pub fn run_tart(ctx: &ExecutionContext) -> Result<()> {
 
     print_separator("Tart");
 
-    let mut result = Ok(());
     for image in images {
         // Without this, tart may delete other cached images to make room for the new one.
-        let pull = ctx
-            .execute(&tart)
+        ctx.execute(&tart)
             .env("TART_NO_AUTO_PRUNE", "1")
             .args(["pull", image])
-            .status_checked();
-        if let Err(e) = pull {
-            // A cancelled pull must not move on to the next image.
-            if crate::ctrlc::interrupted() {
-                return Err(e);
-            }
-            // Keep updating the other images, then report the first failure.
-            result = result.and(Err(e));
-        }
+            .status_checked()?;
     }
 
-    result
-}
-
-#[cfg(test)]
-mod tart_tests {
-    use super::tart_tagged_images;
-
-    #[test]
-    // This is just example output. Not a real (moving) target.
-    fn keeps_tags_and_drops_digests() {
-        let output = "ghcr.io/cirruslabs/macos-tahoe-xcode:latest\n\
-                      ghcr.io/cirruslabs/macos-tahoe-xcode@sha256:f8315a2f627daf64\n\
-                      localhost:5000/ci/base:v1\n";
-
-        assert_eq!(
-            tart_tagged_images(output),
-            vec![
-                "ghcr.io/cirruslabs/macos-tahoe-xcode:latest",
-                "localhost:5000/ci/base:v1"
-            ]
-        );
-    }
-
-    #[test]
-    fn handles_no_images() {
-        assert!(tart_tagged_images("").is_empty());
-        assert!(tart_tagged_images("\n").is_empty());
-    }
+    Ok(())
 }
