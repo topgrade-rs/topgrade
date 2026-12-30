@@ -104,7 +104,6 @@ pub fn run_winget(ctx: &ExecutionContext) -> Result<()> {
         }
 
         let mut removed = 0;
-        let mut failures = Vec::new();
         for entry in fs::read_dir(&cache)? {
             let entry = entry?;
             let path = entry.path();
@@ -116,18 +115,12 @@ pub fn run_winget(ctx: &ExecutionContext) -> Result<()> {
 
             // The file type of a link isn't the type of its target, so links are removed as links
             // instead of their targets being followed.
-            let removal = match entry.file_type() {
-                Ok(file_type) if file_type.is_symlink_dir() => fs::remove_dir(&path),
-                Ok(file_type) if file_type.is_dir() => fs::remove_dir_all(&path),
-                _ => fs::remove_file(&path),
-            };
-            match removal {
-                Ok(()) => removed += 1,
-                Err(error) => {
-                    debug!("Could not remove {:?}: {}", path, error);
-                    failures.push(path);
-                }
+            match entry.file_type() {
+                Ok(file_type) if file_type.is_symlink_dir() => fs::remove_dir(&path)?,
+                Ok(file_type) if file_type.is_dir() => fs::remove_dir_all(&path)?,
+                _ => fs::remove_file(&path)?,
             }
+            removed += 1;
         }
 
         if removed > 0 {
@@ -135,9 +128,6 @@ pub fn run_winget(ctx: &ExecutionContext) -> Result<()> {
                 "{}",
                 t!("Purged the WinGet download cache at {path}", path = cache.display())
             );
-        }
-        for path in failures {
-            print_warning(t!("Could not remove {path}", path = path.display()));
         }
     }
 

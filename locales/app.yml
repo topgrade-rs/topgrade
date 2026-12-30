@@ -1827,12 +1827,3 @@ _version: 2
   zh_TW: "WinGet 正在執行，略過清除其下載快取"
   de: "WinGet wird ausgeführt, das Leeren seines Download-Caches wird übersprungen"
   ko: "WinGet이 실행 중이므로 다운로드 캐시 지우기를 건너뜁니다"
-"Could not remove {path}":
-  en: "Could not remove %{path}"
-  lt: "Nepavyko pašalinti %{path}"
-  es: "No se pudo eliminar %{path}"
-  fr: "Impossible de supprimer %{path}"
-  zh_CN: "无法删除 %{path}"
-  zh_TW: "無法移除 %{path}"
-  de: "%{path} konnte nicht entfernt werden"
-  ko: "%{path}을(를) 제거할 수 없습니다"
