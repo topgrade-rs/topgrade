@@ -1093,22 +1093,6 @@ pub fn run_sdkman(ctx: &ExecutionContext) -> Result<()> {
     Ok(())
 }
 
-pub fn run_bun_packages(ctx: &ExecutionContext) -> Result<()> {
-    let bun = require("bun")?;
-
-    print_separator(t!("Bun Packages"));
-
-    let mut package_json: PathBuf = var("BUN_INSTALL").map_or_else(|_| HOME_DIR.join(".bun"), PathBuf::from);
-    package_json.push("install/global/package.json");
-
-    if !package_json.exists() {
-        println!("{}", t!("No global packages installed"));
-        return Ok(());
-    }
-
-    ctx.execute(bun).args(["-g", "update"]).status_checked()
-}
-
 /// Update dotfiles with `rcm(7)`.
 ///
 /// See: <https://github.com/thoughtbot/rcm>
