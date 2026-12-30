@@ -8,8 +8,8 @@ use std::time::Duration;
 
 use color_eyre::Result;
 use color_eyre::eyre;
-use color_eyre::eyre::Context;
 use color_eyre::eyre::OptionExt;
+use color_eyre::eyre::WrapErr;
 use console::{Term, measure_text_width, style};
 use crossterm::event::{DisableBracketedPaste, EnableBracketedPaste, Event, KeyCode, KeyEventKind, read};
 use crossterm::terminal::{disable_raw_mode, enable_raw_mode};
@@ -324,7 +324,7 @@ impl Terminal {
                         "\n\n{}\n",
                         t!("Dropping you to shell. Fix what you need and then exit the shell.")
                     );
-                    if let Err(err) = run_shell().context("Failed to run shell") {
+                    if let Err(err) = run_shell().wrap_err("Failed to run shell") {
                         self.term.write_fmt(format_args!("{err:?}\n{prompt_inner}")).ok();
                     } else {
                         break Ok(ShouldRetry::Yes);

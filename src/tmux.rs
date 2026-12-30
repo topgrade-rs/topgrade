@@ -2,8 +2,8 @@ use std::env;
 use std::path::PathBuf;
 use std::process::Command;
 
-use color_eyre::eyre::Context;
 use color_eyre::eyre::Result;
+use color_eyre::eyre::WrapErr;
 use color_eyre::eyre::eyre;
 
 use crate::command::CommandExt;
@@ -71,10 +71,10 @@ impl Tmux {
         for i in 1.. {
             if !self
                 .has_session(&session)
-                .context("Error determining if a tmux session exists")?
+                .wrap_err("Error determining if a tmux session exists")?
             {
                 self.new_session(&session, window_name, command)
-                    .context("Error running Topgrade in tmux")?;
+                    .wrap_err("Error running Topgrade in tmux")?;
                 return Ok(session);
             }
             session = format!("{session_name}-{i}");
@@ -111,7 +111,7 @@ impl Tmux {
             .lines()
             .map(str::parse)
             .collect::<Result<Vec<usize>, _>>()
-            .context("Failed to compute tmux windows")
+            .wrap_err("Failed to compute tmux windows")
     }
 }
 
@@ -156,7 +156,7 @@ pub fn run_in_tmux(config: TmuxConfig) -> Result<()> {
         }
     };
 
-    Err(eyre!("{err}")).context("Failed to `execvp(3)` tmux")
+    Err(err).wrap_err("Failed to `execvp(3)` tmux")
 }
 
 pub fn run_command(ctx: &ExecutionContext, window_name: &str, command: &str) -> Result<()> {

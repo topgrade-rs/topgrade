@@ -9,8 +9,8 @@ use std::time::Duration;
 
 use clap::CommandFactory;
 use clap::{Parser, crate_version};
-use color_eyre::eyre::Context;
 use color_eyre::eyre::Result;
+use color_eyre::eyre::WrapErr;
 use crossterm::event::KeyCode;
 #[cfg(windows)]
 use etcetera::base_strategy::Windows;
@@ -367,15 +367,15 @@ fn run() -> Result<()> {
         loop {
             match get_key() {
                 Ok(KeyCode::Char('s' | 'S')) => {
-                    run_shell().context("Failed to execute shell")?;
+                    run_shell().wrap_err("Failed to execute shell")?;
                 }
                 Ok(KeyCode::Char('r' | 'R')) => {
                     println!("{}", t!("Rebooting..."));
-                    reboot(&ctx).context("Failed to reboot")?;
+                    reboot(&ctx).wrap_err("Failed to reboot")?;
                 }
                 Ok(KeyCode::Char('p' | 'P')) => {
                     println!("{}", t!("Shutting down..."));
-                    shutdown(&ctx).context("Failed to shut down")?;
+                    shutdown(&ctx).wrap_err("Failed to shut down")?;
                 }
                 Ok(KeyCode::Char('q' | 'Q')) => (),
                 _ => {
@@ -459,7 +459,7 @@ fn main() {
                 report_status(Status::Error, Some(t!("See terminal for detailed error report")));
                 // The `Debug` implementation of `eyre::Result` prints a multi-line
                 // error message that includes all the 'causes' added with
-                // `.with_context(...)` calls.
+                // `.wrap_err(...)` / `.wrap_err_with(...)` calls.
                 println!("{}", t!("Error: {error}", error = format!("{:?}", error)));
             }
             exit(1);

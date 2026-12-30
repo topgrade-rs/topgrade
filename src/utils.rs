@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::{LazyLock, OnceLock};
 
-use color_eyre::eyre::{Context, Result, eyre};
+use color_eyre::eyre::{Result, WrapErr, eyre};
 use etcetera::BaseStrategy;
 use itertools::Itertools;
 use rust_i18n::t;
@@ -187,7 +187,7 @@ pub fn which<T: AsRef<OsStr> + Debug>(binary_name: T) -> Result<Option<PathBuf>>
             debug!("Cannot find {:?}", &binary_name);
             return Ok(None);
         }
-        Err(e) => return Err(eyre!(e).wrap_err(format!("Detecting {:?} failed", binary_name))),
+        Err(e) => return Err(e).wrap_err(format!("Detecting {:?} failed", binary_name)),
     };
 
     let mut errors = HashSet::new();
@@ -493,10 +493,10 @@ pub fn install_color_eyre() -> Result<()> {
 macro_rules! output_changed_message {
     ($command:expr, $message:expr) => {
         format!(
-            "The output of `{}` changed: {}. This is not your fault, this is an issue in Topgrade. Please open an issue at: https://github.com/topgrade-rs/topgrade/issues/new?template=bug-report.yml&version=topgrade%20{}",
-            $command,
+            "The output of `{command}` changed: {}. This is not your fault, this is an issue in Topgrade. Please open an issue at: https://github.com/topgrade-rs/topgrade/issues/new?template=bug-report.yml&version=topgrade%20{} and include the output of running `{command}` in the description.",
             $message,
             env!("CARGO_PKG_VERSION"),
+            command=$command,
         )
     };
 }

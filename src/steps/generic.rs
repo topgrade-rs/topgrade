@@ -1,5 +1,5 @@
-use color_eyre::eyre::Context;
 use color_eyre::eyre::Result;
+use color_eyre::eyre::WrapErr;
 use color_eyre::eyre::{OptionExt, bail, eyre};
 #[cfg(unix)]
 use etcetera::BaseStrategy;
@@ -915,7 +915,7 @@ fn run_vscode_compatible(variant: VSCodeVariant, ctx: &ExecutionContext) -> Resu
         &variant.extensions_root(HOME_DIR.as_path(), configured_root.as_deref()),
         dry_run,
     )
-    .wrap_err(format!("Failed to clean obsolete {name} extensions"))?;
+    .wrap_err_with(|| format!("Failed to clean obsolete {name} extensions"))?;
 
     Ok(())
 }
@@ -1755,7 +1755,7 @@ pub fn run_dotnet_upgrade(ctx: &ExecutionContext) -> Result<()> {
         ctx.execute(&dotnet)
             .args(["tool", "update", package_name, "--global"])
             .status_checked()
-            .with_context(|| format!("Failed to update .NET package {package_name:?}"))?;
+            .wrap_err_with(|| format!("Failed to update .NET package {package_name:?}"))?;
     }
 
     Ok(())
@@ -1905,12 +1905,12 @@ pub fn run_helix_grammars(ctx: &ExecutionContext) -> Result<()> {
     ctx.execute(&helix)
         .args(["--grammar", "fetch"])
         .status_checked()
-        .with_context(|| "Failed to download helix grammars!")?;
+        .wrap_err("Failed to download helix grammars!")?;
 
     ctx.execute(&helix)
         .args(["--grammar", "build"])
         .status_checked()
-        .with_context(|| "Failed to build helix grammars!")?;
+        .wrap_err("Failed to build helix grammars!")?;
 
     Ok(())
 }
@@ -2096,15 +2096,11 @@ pub fn run_freshclam(ctx: &ExecutionContext) -> Result<()> {
     debug!("`freshclam` (without sudo) resulted in error: {:?}", output);
     let sudo = ctx.require_sudo()?;
 
-    match sudo.execute(ctx, freshclam)?.status_checked() {
-        Ok(()) => Ok(()), // Success! The output of only the sudo'ed process is written.
-        Err(err) => {
-            // Error! We add onto the error the output of running without sudo for more information.
-            Err(err.wrap_err(format!(
-                "Running `freshclam` with sudo failed as well as running without sudo. Output without sudo: {output:?}"
-            )))
-        }
-    }
+    // On success, the output of only the sudo'ed process is written.
+    // On error, add the output of running without sudo for more information.
+    sudo.execute(ctx, freshclam)?.status_checked().wrap_err_with(|| {
+        format!("Running `freshclam` with sudo failed as well as running without sudo. Output without sudo: {output:?}")
+    })
 }
 
 /// Involve `pio upgrade` to update PlatformIO core.
@@ -2432,6 +2428,22 @@ pub fn run_bun(ctx: &ExecutionContext) -> Result<()> {
     } else {
         Err(SkipStep("Not installed through the official script".to_string()).into())
     }
+}
+
+pub fn run_bun_packages(ctx: &ExecutionContext) -> Result<()> {
+    let bun = require("bun")?;
+
+    print_separator(t!("Bun Packages"));
+
+    let mut package_json: PathBuf = env::var("BUN_INSTALL").map_or_else(|_| HOME_DIR.join(".bun"), PathBuf::from);
+    package_json.push("install/global/package.json");
+
+    if !package_json.exists() {
+        println!("{}", t!("No global packages installed"));
+        return Ok(());
+    }
+
+    ctx.execute(bun).args(["-g", "update"]).status_checked()
 }
 
 pub fn run_zigup(ctx: &ExecutionContext) -> Result<()> {
@@ -2790,9 +2802,9 @@ pub fn run_claude_code_plugins(ctx: &ExecutionContext) -> Result<()> {
 
     // The list was reported cut at 64 KiB when read from a pipe, so it goes through a file:
     // https://github.com/topgrade-rs/topgrade/pull/2062#issuecomment-4703754240
-    let temp_dir = tempdir().context("Failed to create temp dir for `claude plugin list`")?;
+    let temp_dir = tempdir().wrap_err("Failed to create temp dir for `claude plugin list`")?;
     let json_path = temp_dir.path().join("plugins.json");
-    let json_file = fs::File::create(&json_path).context("Failed to create temp file for `claude plugin list`")?;
+    let json_file = fs::File::create(&json_path).wrap_err("Failed to create temp file for `claude plugin list`")?;
 
     ctx.execute(&claude)
         .args(["plugin", "list", "--json"])
@@ -2800,7 +2812,7 @@ pub fn run_claude_code_plugins(ctx: &ExecutionContext) -> Result<()> {
         .output_checked()?;
 
     let plugins: Vec<ClaudePlugin> = serde_json::from_reader(std::io::BufReader::new(
-        fs::File::open(&json_path).context("Failed to read `claude plugin list --json` output")?,
+        fs::File::open(&json_path).wrap_err("Failed to read `claude plugin list --json` output")?,
     ))
     .wrap_err_with(|| {
         output_changed_message!(
@@ -2991,7 +3003,7 @@ fn ollama_serve(ctx: &ExecutionContext, ollama: &Path) -> Result<ExecutorChild> 
         .arg("serve")
         .stdin(std::process::Stdio::null())
         .spawn()
-        .context("Failed to start Ollama server")
+        .wrap_err("Failed to start Ollama server")
 }
 
 struct OllamaServer(Option<ExecutorChild>);
@@ -3316,11 +3328,41 @@ pub fn run_tailscale(ctx: &ExecutionContext) -> Result<()> {
 
     print_separator("Tailscale");
 
+    // `tailscale update` needs sudo, which means a UAC prompt on Windows and a password
+    // prompt on macOS, even when Tailscale is already up to date. Checking the version
+    // first doesn't need elevation, so the prompt only appears when there is an update.
+    // If the check fails, run `tailscale update` anyway.
+    let update_available = ctx
+        .execute(&tailscale)
+        .always()
+        .args(["version", "--upstream", "--json"])
+        .output_checked_utf8()
+        .and_then(|output| {
+            let version: TailscaleVersion = serde_json::from_str(&output.stdout)?;
+            Ok(Version::parse(&version.major_minor_patch)? < Version::parse(&version.upstream)?)
+        })
+        .unwrap_or_else(|e| {
+            debug!("Could not check for a Tailscale update, running `tailscale update` anyway: {e:?}");
+            true
+        });
+    if !update_available {
+        println!("{}", t!("Up-to-date"));
+        return Ok(());
+    }
+
     let sudo = ctx.require_sudo()?;
     sudo.execute(ctx, &tailscale)?
         .arg("update")
         .arg_if(ctx.config().yes(Step::Tailscale), "--yes")
         .status_checked()
+}
+
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct TailscaleVersion {
+    major_minor_patch: String,
+    upstream: String,
 }
 
 pub fn run_nono_packs(ctx: &ExecutionContext) -> Result<()> {

@@ -152,7 +152,7 @@ impl<'a> Runner<'a> {
                             RetryDecision::Quit => {
                                 self.push_result(key, StepResult::Failure);
                                 return Err(io::Error::from(io::ErrorKind::Interrupted))
-                                    .context("Quit from user input");
+                                    .wrap_err("Quit from user input");
                             }
                             RetryDecision::Continue(result) => {
                                 self.push_result(key, result);
