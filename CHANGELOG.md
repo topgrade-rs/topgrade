@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [18.1.0](https://github.com/topgrade-rs/topgrade/compare/v18.0.0...v18.1.0) - 2026-12-31
+
+### Added
+- *(step)* add tart support for macos ([#2646](https://github.com/topgrade-rs/topgrade/pull/2646))
+- *(windows)* purge the caches of WinGet and Chocolatey on cleanup ([#2619](https://github.com/topgrade-rs/topgrade/pull/2619))
+- *(bun)* update bun packages on Windows ([#2672](https://github.com/topgrade-rs/topgrade/pull/2672))
+- *(self-update)* support GitHub API authentication via environment variable ([#2603](https://github.com/topgrade-rs/topgrade/pull/2603))
+- *(tailscale)* only elevate when an update is available ([#2656](https://github.com/topgrade-rs/topgrade/pull/2656))
+- *(i18n)* add Finnish translations ([#2623](https://github.com/topgrade-rs/topgrade/pull/2623))
+- *(npm)* respect use_sudo on Windows ([#2625](https://github.com/topgrade-rs/topgrade/pull/2625))
+- *(locale)* add Hungarian translations ([#2629](https://github.com/topgrade-rs/topgrade/pull/2629))
+- *(step)* add nono packs ([#2634](https://github.com/topgrade-rs/topgrade/pull/2634))
+
+### Fixed
+- *(linux)* detect immutable Fedora distros via /run/ostree-booted ([#2671](https://github.com/topgrade-rs/topgrade/pull/2671))
+
 ## [18.0.0](https://github.com/topgrade-rs/topgrade/compare/v17.17.0...v18.0.0) - 2026-12-06
 
 ### Breaking changes
