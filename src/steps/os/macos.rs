@@ -290,7 +290,7 @@ pub fn run_tart(ctx: &ExecutionContext) -> Result<()> {
 
     for image in images {
         ctx.execute(&tart)
-        // Without this, tart may delete other cached images to make room for the new one.
+            // Without this, tart may delete other cached images to make room for the new one.
             .env("TART_NO_AUTO_PRUNE", "1")
             .args(["pull", image])
             .status_checked()?;
