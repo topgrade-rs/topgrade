@@ -104,7 +104,6 @@ impl Distribution {
         let section = os_release.general_section();
         let id = section.get("ID");
         let name = section.get("NAME");
-        let variant = section.get("VARIANT");
         let id_like: Option<Vec<&str>> = section.get("ID_LIKE").map(|s| s.split_whitespace().collect());
 
         Ok(match id {
@@ -115,7 +114,7 @@ impl Distribution {
             Some("wolfi") => Distribution::Wolfi,
             Some("centos") | Some("rhel") | Some("ol") => Distribution::CentOS,
             Some("clear-linux-os") => Distribution::ClearLinux,
-            Some("fedora") => Distribution::match_fedora_variant(&variant),
+            Some("fedora") => Distribution::Fedora,
             Some("nilrt") => Distribution::NILRT,
             Some("nobara") => Distribution::Nobara,
             Some("void") => Distribution::Void,
@@ -156,7 +155,7 @@ impl Distribution {
                     } else if id_like.contains(&"alpine") {
                         return Ok(Distribution::Alpine);
                     } else if id_like.contains(&"fedora") {
-                        return Ok(Distribution::match_fedora_variant(&variant));
+                        return Ok(Distribution::Fedora);
                     }
                 }
                 return Err(TopgradeError::UnknownLinuxDistribution.into());
@@ -164,12 +163,11 @@ impl Distribution {
         })
     }
 
-    fn match_fedora_variant(variant: &Option<&str>) -> Self {
-        if let Some("Silverblue" | "Kinoite" | "Sericea" | "Onyx" | "IoT Edition" | "Sway Atomic" | "CoreOS") = variant
-        {
+    fn resolve_ostree(self, ostree_booted: bool) -> Self {
+        if ostree_booted && matches!(self, Distribution::Fedora | Distribution::CentOS) {
             Distribution::FedoraImmutable
         } else {
-            Distribution::Fedora
+            self
         }
     }
 
@@ -191,7 +189,7 @@ impl Distribution {
                 return Err(TopgradeError::EmptyOSReleaseFile.into());
             }
 
-            return Self::parse_os_release(&os_release);
+            return Ok(Self::parse_os_release(&os_release)?.resolve_ostree(Path::new("/run/ostree-booted").exists()));
         }
 
         Err(TopgradeError::EmptyOSReleaseFile.into())
@@ -1394,6 +1392,16 @@ mod tests {
         );
     }
 
+    fn test_template_ostree(os_release_file: &str, expected_distribution: Distribution) {
+        let os_release = Ini::load_from_str(os_release_file).unwrap();
+        assert_eq!(
+            Distribution::parse_os_release(&os_release)
+                .unwrap()
+                .resolve_ostree(true),
+            expected_distribution
+        );
+    }
+
     #[test]
     fn test_wolfi() {
         test_template(include_str!("os_release/wolfi"), Distribution::Wolfi);
@@ -1462,15 +1470,15 @@ mod tests {
 
     #[test]
     fn test_fedora_immutable() {
-        test_template(
+        test_template_ostree(
             include_str!("os_release/fedorasilverblue"),
             Distribution::FedoraImmutable,
         );
-        test_template(include_str!("os_release/fedorakinoite"), Distribution::FedoraImmutable);
-        test_template(include_str!("os_release/fedoraonyx"), Distribution::FedoraImmutable);
-        test_template(include_str!("os_release/fedorasericea"), Distribution::FedoraImmutable);
-        test_template(include_str!("os_release/fedoraiot"), Distribution::FedoraImmutable);
-        test_template(
+        test_template_ostree(include_str!("os_release/fedorakinoite"), Distribution::FedoraImmutable);
+        test_template_ostree(include_str!("os_release/fedoraonyx"), Distribution::FedoraImmutable);
+        test_template_ostree(include_str!("os_release/fedorasericea"), Distribution::FedoraImmutable);
+        test_template_ostree(include_str!("os_release/fedoraiot"), Distribution::FedoraImmutable);
+        test_template_ostree(
             include_str!("os_release/fedoraswayatomic"),
             Distribution::FedoraImmutable,
         );
@@ -1573,22 +1581,24 @@ mod tests {
 
     #[test]
     fn test_coreos() {
-        test_template(include_str!("os_release/coreos"), Distribution::FedoraImmutable);
+        test_template_ostree(include_str!("os_release/coreos"), Distribution::FedoraImmutable);
     }
 
     #[test]
     fn test_aurora() {
-        test_template(include_str!("os_release/aurora"), Distribution::FedoraImmutable);
+        test_template_ostree(include_str!("os_release/aurora"), Distribution::FedoraImmutable);
+        test_template_ostree(include_str!("os_release/aurora45"), Distribution::FedoraImmutable);
     }
 
     #[test]
     fn test_bluefin() {
-        test_template(include_str!("os_release/bluefin"), Distribution::FedoraImmutable);
+        test_template_ostree(include_str!("os_release/bluefin"), Distribution::FedoraImmutable);
     }
 
     #[test]
     fn test_bazzite() {
-        test_template(include_str!("os_release/bazzite"), Distribution::FedoraImmutable);
+        test_template_ostree(include_str!("os_release/bazzite"), Distribution::FedoraImmutable);
+        test_template_ostree(include_str!("os_release/bazzite45"), Distribution::FedoraImmutable);
     }
 
     #[test]
@@ -1601,5 +1611,13 @@ mod tests {
         test_template(include_str!("os_release/origami"), Distribution::FedoraImmutable);
         test_template(include_str!("os_release/origami-nvidia"), Distribution::FedoraImmutable);
         test_template(include_str!("os_release/origami-test"), Distribution::FedoraImmutable);
+    }
+
+    #[test]
+    fn test_ostree_booted() {
+        test_template(include_str!("os_release/bazzite45"), Distribution::Fedora);
+        test_template(include_str!("os_release/aurora45"), Distribution::Fedora);
+        test_template_ostree(include_str!("os_release/centos"), Distribution::FedoraImmutable);
+        test_template_ostree(include_str!("os_release/debian"), Distribution::Debian);
     }
 }
