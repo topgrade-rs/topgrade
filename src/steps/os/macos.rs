@@ -289,8 +289,8 @@ pub fn run_tart(ctx: &ExecutionContext) -> Result<()> {
     print_separator("Tart");
 
     for image in images {
-        // Without this, tart may delete other cached images to make room for the new one.
         ctx.execute(&tart)
+        // Without this, tart may delete other cached images to make room for the new one.
             .env("TART_NO_AUTO_PRUNE", "1")
             .args(["pull", image])
             .status_checked()?;
