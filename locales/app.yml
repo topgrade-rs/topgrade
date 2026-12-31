@@ -1403,6 +1403,17 @@ _version: 2
   ko: "풀(pull)할 저장소가 없습니다"
   hu: "Nincsenek lekérhető tárolók"
   fi: "Ei päivitettäviä tietovarastoja"
+"No tagged Tart images to pull":
+  en: "No tagged Tart images to pull"
+  lt: "Nėra pažymėtų Tart atvaizdų, kuriuos būtų galima atsisiųsti"
+  es: "No hay imágenes de Tart etiquetadas para descargar"
+  fr: "Aucune image Tart étiquetée à télécharger"
+  zh_CN: "没有可拉取的带标签的 Tart 镜像"
+  zh_TW: "沒有可拉取的帶標籤的 Tart 映像檔"
+  de: "Keine getaggten Tart-Images zum Herunterladen"
+  ko: "가져올 태그된 Tart 이미지가 없습니다"
+  hu: "Nincsenek letölthető címkézett Tart-képfájlok"
+  fi: "Ei haettavia tunnisteellisia Tart-levykuvia"
 "Git repositories":
   en: "Git repositories"
   lt: "Git saugyklos"
