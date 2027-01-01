@@ -35,7 +35,6 @@ where
     Self: Sized,
 {
     fn if_exists(self) -> Option<Self>;
-    fn is_descendant_of(&self, ancestor: &Path) -> bool;
 
     /// Used to check for UNIX launcher shims that shadow a real executable
     fn has_shebang(&self) -> bool;
@@ -56,10 +55,6 @@ where
             debug!("Path {:?} doesn't exist", self.as_ref());
             None
         }
-    }
-
-    fn is_descendant_of(&self, ancestor: &Path) -> bool {
-        self.as_ref().iter().zip(ancestor.iter()).all(|(a, b)| a == b)
     }
 
     fn has_shebang(&self) -> bool {
