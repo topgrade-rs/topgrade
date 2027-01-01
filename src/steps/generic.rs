@@ -426,7 +426,7 @@ pub fn run_juliaup(ctx: &ExecutionContext) -> Result<()> {
 
     print_separator("juliaup");
 
-    if juliaup.canonicalize().is_ok_and(|p| p.is_descendant_of(&HOME_DIR)) {
+    if juliaup.canonicalize().is_ok_and(|p| p.starts_with(&*HOME_DIR)) {
         ctx.execute(&juliaup).args(["self", "update"]).status_checked()?;
     }
 
@@ -1648,7 +1648,7 @@ pub fn run_composer_update(ctx: &ExecutionContext) -> Result<()> {
         .map(|s| PathBuf::from(s.stdout.trim()))?
         .require()?;
 
-    if !composer_home.is_descendant_of(&HOME_DIR) {
+    if !composer_home.starts_with(&*HOME_DIR) {
         return Err(SkipStep(
             t!(
                 "Composer directory {composer_home} isn't a descendant of the user's home directory",
@@ -2421,7 +2421,7 @@ pub fn run_bun(ctx: &ExecutionContext) -> Result<()> {
 
     // If `bun` is a descendant of `bun_install_env`, then Bun is installed
     // through the official script
-    if bun.is_descendant_of(&bun_install_env) {
+    if bun.starts_with(&bun_install_env) {
         print_separator("Bun");
 
         ctx.execute(bun).arg("upgrade").status_checked()
@@ -2962,7 +2962,7 @@ pub fn run_opencode(ctx: &ExecutionContext) -> Result<()> {
     let script_install_path = HOME_DIR.join(".opencode").join("bin");
     let can_self_upgrade = opencode
         .canonicalize()
-        .is_ok_and(|p| p.is_descendant_of(&script_install_path));
+        .is_ok_and(|p| p.starts_with(&script_install_path));
 
     let version_output = ctx.execute(&opencode).always().arg("-v").output_checked_utf8()?;
     // Output will be something like: "opencode v2.X.Y\n" or "1.X.Y"

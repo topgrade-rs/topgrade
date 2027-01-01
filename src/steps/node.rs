@@ -13,7 +13,7 @@ use tracing::debug;
 
 use crate::command::CommandExt;
 use crate::terminal::{print_info, print_separator};
-use crate::utils::{PathExt, require};
+use crate::utils::require;
 use crate::{error::SkipStep, execution_context::ExecutionContext};
 
 enum NPMVariant {
@@ -443,7 +443,7 @@ pub fn deno_upgrade(ctx: &ExecutionContext) -> Result<()> {
     let deno = require("deno").map(Deno::new)?;
     let deno_dir = HOME_DIR.join(".deno");
 
-    if !deno.command.canonicalize()?.is_descendant_of(&deno_dir) {
+    if !deno.command.canonicalize()?.starts_with(&deno_dir) {
         let skip_reason = SkipStep(t!("Deno installed outside of .deno directory").to_string());
         return Err(skip_reason.into());
     }
