@@ -179,7 +179,9 @@ jobs:
           rustup component add clippy
 
       - name: Install cargo-deb cross compilation dependencies for armv7
-        run: sudo apt-get install libc6-armhf-cross libgcc-s1-armhf-cross
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libc6-armhf-cross libgcc-s1-armhf-cross
         if: ${{ matrix.target == 'armv7-unknown-linux-gnueabihf' }}
         shell: bash
 
