@@ -210,6 +210,7 @@ pub enum Step {
     Yadm,
     Yarn,
     Yazi,
+    YoutubeDl,
     Zed,
     Zerobrew,
     Zigup,
@@ -819,6 +820,7 @@ impl Step {
             }
             Yarn => runner.execute(*self, "yarn", || node::run_yarn_upgrade(ctx))?,
             Yazi => runner.execute(*self, "Yazi packages", || generic::run_yazi(ctx))?,
+            YoutubeDl => runner.execute(*self, "youtube-dl", || generic::run_youtube_dl(ctx))?,
             Zed =>
             {
                 #[cfg(target_os = "linux")]
@@ -1026,6 +1028,7 @@ pub(crate) fn default_steps() -> Vec<Step> {
         // JetBrains Space Desktop does not have a CLI
         JetbrainsWebstorm,
         Yazi,
+        YoutubeDl,
         Powershell,
         Typst,
         InstallRelease,
