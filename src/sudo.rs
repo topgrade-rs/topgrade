@@ -1,3 +1,4 @@
+use std::cell::Cell;
 use std::collections::HashSet;
 use std::ffi::OsStr;
 use std::path::Path;
@@ -295,6 +296,10 @@ impl Sudo {
         print_separator("Sudo");
         report_status(Status::Blocked(BlockKind::Auth), Some(t!("Authenticate sudo")));
 
+        if let SudoKind::Gsudo = self.kind {
+            return self.elevate_gsudo(ctx).wrap_err("Failed to elevate permissions");
+        }
+
         // self.path is only None for null sudo, which we've handled above
         ctx.execute(self.path.as_deref().unwrap())
             .args(match self.kind {
@@ -319,15 +324,7 @@ impl Sudo {
                     // See: https://learn.microsoft.com/en-us/windows/advanced-settings/sudo/
                     vec!["cmd.exe", "/c", "rem"]
                 }
-                SudoKind::Gsudo => {
-                    // `gsudo` doesn't have anything like `sudo -v` to cache credentials,
-                    // so we just execute a dummy command - the easiest on Windows is
-                    // `rem` in cmd. `-d` tells it to run the command directly, without
-                    // going through a shell (which could be powershell) first.
-                    // See: https://gerardog.github.io/gsudo/docs/usage
-                    vec!["-d", "cmd.exe", "/c", "rem"]
-                    // TODO: `gsudo cache on` starts a session with cached credentials and could replace the dummy `rem` invocation here when sudo_loop is enabled...
-                }
+                SudoKind::Gsudo => unreachable!("handled by elevate_gsudo"),
                 SudoKind::Pkexec => {
                     // I don't think this does anything; `pkexec` usually asks for
                     // authentication every time, although it can be configured
@@ -357,6 +354,55 @@ impl Sudo {
             .wrap_err("Failed to elevate permissions")
     }
 
+    /// `gsudo cache on` shows one UAC prompt and starts a credentials cache session for the
+    /// calling process (Topgrade) and its children, so the `gsudo` calls in later steps don't
+    /// each show a UAC prompt. The session ends when Topgrade exits, on `gsudo cache off`, or
+    /// after gsudo's idle `CacheDuration` (5 minutes by default; `sudo_loop` keeps it alive).
+    /// See: https://gerardog.github.io/gsudo/docs/credentials-cache
+    fn elevate_gsudo(&self, ctx: &ExecutionContext) -> Result<()> {
+        let path = self.path.as_deref().unwrap();
+
+        // `gsudo cache on` exits with 1, without prompting, when the user has disabled the
+        // cache (`CacheMode` is `Disabled` or `CacheDuration` is 0); gsudo prints why. Other
+        // failures, such as a cancelled UAC prompt (999), stop the run as before.
+        let cache_disabled = Cell::new(false);
+        ctx.execute(path)
+            .args(["cache", "on"])
+            .status_checked_with(|status| match status.code() {
+                Some(0) => Ok(()),
+                Some(1) => {
+                    cache_disabled.set(true);
+                    Ok(())
+                }
+                _ => Err(()),
+            })?;
+
+        if cache_disabled.get() {
+            // Fall back to a dummy elevation, as before gsudo's cache was used. `-d` runs
+            // `cmd.exe` directly, without going through the calling shell first.
+            ctx.execute(path)
+                .args(["-d", "cmd.exe", "/c", "rem"])
+                .status_checked()?;
+        }
+        Ok(())
+    }
+
+    /// Whether a gsudo cache session is available to Topgrade, so a `gsudo` call won't show
+    /// a UAC prompt. `gsudo status <key>` reports a boolean through its exit code, and
+    /// `--no-output` keeps it quiet. Never prompts, and runs even in a dry run, where no
+    /// cache session was started. Always `false` for other sudo kinds.
+    pub fn gsudo_cache_available(&self, run_type: RunType) -> bool {
+        match (&self.kind, self.path.as_deref()) {
+            (SudoKind::Gsudo, Some(path)) => run_type
+                .execute(path)
+                .always()
+                .args(["status", "CacheAvailable", "--no-output"])
+                .status_checked()
+                .is_ok(),
+            _ => false,
+        }
+    }
+
     /// Refresh arguments for the sudo kinds that can cache credentials.
     fn refresh_args(&self) -> Option<&'static [&'static str]> {
         match self.kind {
@@ -366,8 +412,36 @@ impl Sudo {
             // `-w`: refreshes a still-valid token without prompting; it only prompts once the token has gone cold.
             // `-n`: warm path skips the token update entirely, silently stopping the keep-alive.
             SudoKind::Please => Some(&["-w"]),
+            // A dummy elevation: it uses the cache session started by `elevate` without a
+            // prompt, and resets the session's idle timer. gsudo has no `-n`, so `refresh`
+            // checks first that the session is still available. `-d` runs `cmd.exe`
+            // directly, without going through the calling shell first.
+            SudoKind::Gsudo => Some(&["-d", "cmd.exe", "/c", "rem"]),
             _ => None,
         }
+    }
+
+    /// Whether [`Sudo::elevate`] starts a cache session that has to be ended explicitly
+    /// (see [`Sudo::end_cache`]) before Topgrade hands control to another program.
+    pub fn has_cache_session(&self) -> bool {
+        self.kind == SudoKind::Gsudo
+    }
+
+    /// End the gsudo credentials cache session started by [`Sudo::elevate`], so processes
+    /// Topgrade starts afterwards can't elevate without a prompt. For other sudo kinds it's
+    /// a no-op.
+    pub fn end_cache(&self, ctx: &ExecutionContext) -> Result<()> {
+        let Some(path) = self.path.as_deref() else {
+            return Ok(());
+        };
+        if !self.gsudo_cache_available(ctx.run_type()) {
+            return Ok(());
+        }
+
+        ctx.execute(path)
+            .args(["cache", "off"])
+            .status_checked()
+            .wrap_err("Failed to end the gsudo cache session")
     }
 
     /// Whether this sudo kind supports credential cache refresh
@@ -377,8 +451,8 @@ impl Sudo {
 
     /// Silently refresh cached superuser credentials.
     ///
-    /// Only for sudo kinds that support credential caching (`sudo -n -v`, `please -w`).
-    /// For others it's a no-op.
+    /// Only for sudo kinds that support credential caching (`sudo -n -v`, `please -w`,
+    /// `gsudo -d cmd.exe /c rem`). For others it's a no-op.
     pub fn refresh(&self, run_type: RunType) -> Result<()> {
         let Some(path) = self.path.as_deref() else {
             return Ok(());
@@ -386,6 +460,11 @@ impl Sudo {
         let Some(args) = self.refresh_args() else {
             return Ok(());
         };
+        // Without a cache session (disabled, expired or ended), gsudo's dummy elevation would
+        // show a UAC prompt from this background thread, so skip it.
+        if self.has_cache_session() && !self.gsudo_cache_available(run_type) {
+            return Ok(());
+        }
 
         run_type
             .execute(path)

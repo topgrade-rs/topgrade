@@ -233,10 +233,12 @@ fn run() -> Result<()> {
     );
     let mut runner = runner::Runner::new(&ctx);
 
+    let mut sudo_elevated = false;
     if let Some(sudo) = ctx.sudo()
         && (config.pre_sudo() || (config.sudo_loop() && sudo.can_refresh()))
     {
         sudo.elevate(&ctx)?;
+        sudo_elevated = true;
     }
 
     if !breaking_changes::should_skip() {
@@ -252,8 +254,9 @@ fn run() -> Result<()> {
         None
     };
 
-    // Held until `run()` returns — dropping would stop the background thread.
-    let _sudo_loop_guard = spawn_sudo_loop(&ctx, &config)?;
+    // Held until `run()` returns (or the gsudo cache ends, see below) — dropping stops the
+    // background thread.
+    let sudo_loop_guard = spawn_sudo_loop(&ctx, &config)?;
 
     if let Some(commands) = config.pre_commands() {
         for (name, command) in commands {
@@ -358,6 +361,20 @@ fn run() -> Result<()> {
             if !failed && result.is_err() {
                 failed = true;
             }
+        }
+    }
+
+    // Topgrade keeps running at the menu below, and its (S)hell option is a child process
+    // that could elevate without a prompt through gsudo's cache. End the cache first, and
+    // stop the sudo loop so it doesn't re-prompt for the ended session.
+    if config.keep_at_end()
+        && sudo_elevated
+        && let Some(sudo) = ctx.sudo()
+        && sudo.has_cache_session()
+    {
+        drop(sudo_loop_guard);
+        if let Err(err) = sudo.end_cache(&ctx) {
+            print_warning(format!("{err:?}"));
         }
     }
 
