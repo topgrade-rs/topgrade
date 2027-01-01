@@ -3,6 +3,7 @@ use std::{env::current_exe, fs, path::PathBuf};
 use tracing::{debug, error};
 
 pub struct SelfRenamer {
+    _tempdir: tempfile::TempDir,
     exe_path: PathBuf,
     temp_path: PathBuf,
 }
@@ -17,7 +18,11 @@ impl SelfRenamer {
 
         fs::rename(&exe_path, &temp_path)?;
 
-        Ok(SelfRenamer { exe_path, temp_path })
+        Ok(SelfRenamer {
+            _tempdir: tempdir,
+            exe_path,
+            temp_path,
+        })
     }
 }
 
