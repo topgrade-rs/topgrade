@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Bump formulae
-        uses: dawidd6/action-homebrew-bump-formula@346ef10bbd55df1c9c70fbaa6b016d26876eefb1 # v11
+        uses: dawidd6/action-homebrew-bump-formula@e75c4bf704b7c14f14327c5a0d5cb49bae2fb52c # v12
         with:
           # Custom GitHub access token with only the 'public_repo' scope enabled
           token: ${{ secrets.HOMEBREW_ACCESS_TOKEN }}
