@@ -28,6 +28,7 @@ pub enum Step {
     AntigravityIde,
     AppMan,
     AppManager,
+    Aptator,
     Aqua,
     Asdf,
     Atom,
