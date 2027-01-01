@@ -1764,7 +1764,7 @@ pub fn run_dotnet_upgrade(ctx: &ExecutionContext) -> Result<()> {
 pub fn run_powershell(ctx: &ExecutionContext) -> Result<()> {
     let powershell = ctx.require_powershell()?;
 
-    print_separator(t!("PowerShell Modules Update"));
+    print_separator(t!("PowerShell modules update"));
 
     // For PowerShell Core, run without sudo (defaults to CurrentUser scope).
     // For Windows PowerShell, use sudo (defaults to AllUsers scope).
@@ -1926,7 +1926,7 @@ pub fn run_helix_db(ctx: &ExecutionContext) -> Result<()> {
 pub fn run_raco_update(ctx: &ExecutionContext) -> Result<()> {
     let raco = require("raco")?;
 
-    print_separator(t!("Racket Package Manager"));
+    print_separator(t!("Racket package manager"));
 
     ctx.execute(raco).args(["pkg", "update", "--all"]).status_checked()
 }
@@ -1970,7 +1970,7 @@ pub fn run_ghcli_extensions_upgrade(ctx: &ExecutionContext) -> Result<()> {
         return Err(SkipStep(t!("GH failed").to_string()).into());
     }
 
-    print_separator(t!("GitHub CLI Extensions"));
+    print_separator(t!("GitHub CLI extensions"));
     ctx.execute(&gh)
         .args(["extension", "upgrade", "--all"])
         .status_checked()
@@ -1990,14 +1990,14 @@ pub fn run_ghcli_skills_upgrade(ctx: &ExecutionContext) -> Result<()> {
         return Err(SkipStep("GitHub CLI has no skill command".to_string()).into());
     }
 
-    print_separator("GitHub CLI Skills");
+    print_separator("GitHub CLI skills");
     ctx.execute(&gh).args(["skill", "update", "--all"]).status_checked()
 }
 
 pub fn update_julia_packages(ctx: &ExecutionContext) -> Result<()> {
     let julia = require("julia")?;
 
-    print_separator(t!("Julia Packages"));
+    print_separator(t!("Julia packages"));
 
     ctx.execute(julia)
         .arg(if ctx.config().julia_use_startup_file() {
@@ -2076,7 +2076,7 @@ pub fn run_freshclam(ctx: &ExecutionContext) -> Result<()> {
         }
     }
 
-    print_separator(t!("Update ClamAV Database (FreshClam)"));
+    print_separator(t!("Update ClamAV database (FreshClam)"));
 
     let output = ctx.execute(&freshclam).output()?;
     let output = match output {
@@ -2433,7 +2433,7 @@ pub fn run_bun(ctx: &ExecutionContext) -> Result<()> {
 pub fn run_bun_packages(ctx: &ExecutionContext) -> Result<()> {
     let bun = require("bun")?;
 
-    print_separator(t!("Bun Packages"));
+    print_separator(t!("Bun packages"));
 
     let mut package_json: PathBuf = env::var("BUN_INSTALL").map_or_else(|_| HOME_DIR.join(".bun"), PathBuf::from);
     package_json.push("install/global/package.json");
@@ -2782,7 +2782,7 @@ pub fn run_claude_code_plugins(ctx: &ExecutionContext) -> Result<()> {
 
     let claude = require("claude")?;
 
-    print_separator("Claude Code Plugins");
+    print_separator("Claude Code plugins");
 
     ctx.execute(&claude)
         .args(["plugin", "marketplace", "update"])

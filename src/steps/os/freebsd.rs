@@ -6,7 +6,7 @@ use color_eyre::Result;
 use rust_i18n::t;
 
 pub fn upgrade_freebsd(ctx: &ExecutionContext) -> Result<()> {
-    print_separator(t!("FreeBSD Update"));
+    print_separator(t!("FreeBSD update"));
 
     let sudo = ctx.require_sudo()?;
     sudo.execute(ctx, "/usr/sbin/freebsd-update")?
@@ -15,7 +15,7 @@ pub fn upgrade_freebsd(ctx: &ExecutionContext) -> Result<()> {
 }
 
 pub fn upgrade_packages(ctx: &ExecutionContext) -> Result<()> {
-    print_separator(t!("FreeBSD Packages"));
+    print_separator(t!("FreeBSD packages"));
 
     let sudo = ctx.require_sudo()?;
     sudo.execute(ctx, "/usr/sbin/pkg")?
@@ -25,7 +25,7 @@ pub fn upgrade_packages(ctx: &ExecutionContext) -> Result<()> {
 }
 
 pub fn audit_packages(ctx: &ExecutionContext) -> Result<()> {
-    print_separator(t!("FreeBSD Audit"));
+    print_separator(t!("FreeBSD audit"));
 
     let sudo = ctx.require_sudo()?;
     sudo.execute(ctx, "/usr/sbin/pkg")?
