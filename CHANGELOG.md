@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [18.1.1](https://github.com/topgrade-rs/topgrade/compare/v18.1.0...v18.1.1) - 2027-01-01
+
+### Fixed
+- replace PathExt::is_descendant_of with Path::starts_with ([#2678](https://github.com/topgrade-rs/topgrade/pull/2678))
+- *(self_renamer)* keep TempDir alive until SelfRenamer is dropped ([#2677](https://github.com/topgrade-rs/topgrade/pull/2677))
+
 ## [18.1.0](https://github.com/topgrade-rs/topgrade/compare/v18.0.0...v18.1.0) - 2026-12-31
 
 ### Added
