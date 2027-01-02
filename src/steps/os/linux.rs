@@ -1271,8 +1271,7 @@ pub fn run_aptator(ctx: &ExecutionContext) -> Result<()> {
     print_separator("aptator");
 
     // Invoke to get things updated!
-    ctx.execute(aptator)
-       .status_checked()
+    ctx.execute(aptator).status_checked()
 }
 
 pub fn run_cinnamon_spices_updater(ctx: &ExecutionContext) -> Result<()> {
