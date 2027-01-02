@@ -1263,6 +1263,14 @@ pub fn run_app_manager(ctx: &ExecutionContext) -> Result<()> {
     ctx.execute(app_manager).arg("--update-all").status_checked()
 }
 
+pub fn run_aptator(ctx: &ExecutionContext) -> Result<()> {
+    let aptator = require("aptator")?;
+
+    print_separator("aptator");
+
+    ctx.execute(aptator).status_checked()
+}
+
 pub fn run_cinnamon_spices_updater(ctx: &ExecutionContext) -> Result<()> {
     let cinnamon_spice_updater = require("cinnamon-spice-updater")?;
 

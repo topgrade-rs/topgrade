@@ -28,6 +28,7 @@ pub enum Step {
     AntigravityIde,
     AppMan,
     AppManager,
+    Aptator,
     Aqua,
     Asdf,
     Atom,
@@ -245,6 +246,11 @@ impl Step {
             {
                 #[cfg(target_os = "linux")]
                 runner.execute(*self, "AppManager", || linux::run_app_manager(ctx))?
+            }
+            Aptator =>
+            {
+                #[cfg(target_os = "linux")]
+                runner.execute(*self, "aptator", || linux::run_aptator(ctx))?
             }
             Aqua => runner.execute(*self, "aqua", || generic::run_aqua(ctx))?,
             Asdf =>
@@ -995,6 +1001,7 @@ pub(crate) fn default_steps() -> Vec<Step> {
         Poetry,
         PreCommitGc,
         Uv,
+        Aptator,
         Zvm,
         Aqua,
         Bun,
