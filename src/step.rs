@@ -1001,6 +1001,7 @@ pub(crate) fn default_steps() -> Vec<Step> {
         Poetry,
         PreCommitGc,
         Uv,
+        Aptator,
         Zvm,
         Aqua,
         Bun,
