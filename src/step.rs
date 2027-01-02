@@ -247,6 +247,11 @@ impl Step {
                 #[cfg(target_os = "linux")]
                 runner.execute(*self, "AppManager", || linux::run_app_manager(ctx))?
             }
+            Aptator =>
+            {
+                #[cfg(target_os = "linux")]
+                runner.execute(*self, "aptator", || linux::run_aptator(ctx))?
+            }
             Aqua => runner.execute(*self, "aqua", || generic::run_aqua(ctx))?,
             Asdf =>
             {
