@@ -2438,12 +2438,24 @@ pub fn run_bun_packages(ctx: &ExecutionContext) -> Result<()> {
     let mut package_json: PathBuf = env::var("BUN_INSTALL").map_or_else(|_| HOME_DIR.join(".bun"), PathBuf::from);
     package_json.push("install/global/package.json");
 
-    if !package_json.exists() {
+    if package_json.exists() {
+        ctx.execute(&bun).args(["-g", "update"]).status_checked()?;
+    } else {
         println!("{}", t!("No global packages installed"));
-        return Ok(());
     }
 
-    ctx.execute(bun).args(["-g", "update"]).status_checked()
+    if ctx.config().cleanup() {
+        // `bun pm cache prune` was introduced in Bun 1.4.4
+        let version_output = ctx.execute(&bun).always().arg("--version").output_checked_utf8()?;
+        let version = Version::parse(version_output.stdout.trim())
+            .wrap_err_with(|| output_changed_message!("bun --version", "Invalid version"))?;
+        if version >= Version::new(1, 4, 4) {
+            // Removes only the packages that were downloaded more than 30 days ago
+            ctx.execute(&bun).args(["pm", "cache", "prune"]).status_checked()?;
+        }
+    }
+
+    Ok(())
 }
 
 pub fn run_zigup(ctx: &ExecutionContext) -> Result<()> {
