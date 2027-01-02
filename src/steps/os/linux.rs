@@ -1264,13 +1264,10 @@ pub fn run_app_manager(ctx: &ExecutionContext) -> Result<()> {
 }
 
 pub fn run_aptator(ctx: &ExecutionContext) -> Result<()> {
-    // Check if aptator is installed, if not, then this update will be skipped.
     let aptator = require("aptator")?;
 
-    // Print the separator
     print_separator("aptator");
 
-    // Invoke to get things updated!
     ctx.execute(aptator).status_checked()
 }
 
