@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [18.2.0](https://github.com/topgrade-rs/topgrade/compare/v18.1.1...v18.2.0) - 2027-01-02
+
+### Added
+- *(bun)* purge cache ([#2679](https://github.com/topgrade-rs/topgrade/pull/2679))
+
 ## [18.1.1](https://github.com/topgrade-rs/topgrade/compare/v18.1.0...v18.1.1) - 2027-01-01
 
 ### Fixed
