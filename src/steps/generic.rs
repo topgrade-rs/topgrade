@@ -1,5 +1,5 @@
-use color_eyre::eyre::Context;
 use color_eyre::eyre::Result;
+use color_eyre::eyre::WrapErr;
 use color_eyre::eyre::{OptionExt, bail, eyre};
 #[cfg(unix)]
 use etcetera::BaseStrategy;
@@ -426,7 +426,7 @@ pub fn run_juliaup(ctx: &ExecutionContext) -> Result<()> {
 
     print_separator("juliaup");
 
-    if juliaup.canonicalize().is_ok_and(|p| p.is_descendant_of(&HOME_DIR)) {
+    if juliaup.canonicalize().is_ok_and(|p| p.starts_with(&*HOME_DIR)) {
         ctx.execute(&juliaup).args(["self", "update"]).status_checked()?;
     }
 
@@ -915,7 +915,7 @@ fn run_vscode_compatible(variant: VSCodeVariant, ctx: &ExecutionContext) -> Resu
         &variant.extensions_root(HOME_DIR.as_path(), configured_root.as_deref()),
         dry_run,
     )
-    .wrap_err(format!("Failed to clean obsolete {name} extensions"))?;
+    .wrap_err_with(|| format!("Failed to clean obsolete {name} extensions"))?;
 
     Ok(())
 }
@@ -1648,7 +1648,7 @@ pub fn run_composer_update(ctx: &ExecutionContext) -> Result<()> {
         .map(|s| PathBuf::from(s.stdout.trim()))?
         .require()?;
 
-    if !composer_home.is_descendant_of(&HOME_DIR) {
+    if !composer_home.starts_with(&*HOME_DIR) {
         return Err(SkipStep(
             t!(
                 "Composer directory {composer_home} isn't a descendant of the user's home directory",
@@ -1755,7 +1755,7 @@ pub fn run_dotnet_upgrade(ctx: &ExecutionContext) -> Result<()> {
         ctx.execute(&dotnet)
             .args(["tool", "update", package_name, "--global"])
             .status_checked()
-            .with_context(|| format!("Failed to update .NET package {package_name:?}"))?;
+            .wrap_err_with(|| format!("Failed to update .NET package {package_name:?}"))?;
     }
 
     Ok(())
@@ -1764,7 +1764,7 @@ pub fn run_dotnet_upgrade(ctx: &ExecutionContext) -> Result<()> {
 pub fn run_powershell(ctx: &ExecutionContext) -> Result<()> {
     let powershell = ctx.require_powershell()?;
 
-    print_separator(t!("PowerShell Modules Update"));
+    print_separator(t!("PowerShell modules update"));
 
     // For PowerShell Core, run without sudo (defaults to CurrentUser scope).
     // For Windows PowerShell, use sudo (defaults to AllUsers scope).
@@ -1905,12 +1905,12 @@ pub fn run_helix_grammars(ctx: &ExecutionContext) -> Result<()> {
     ctx.execute(&helix)
         .args(["--grammar", "fetch"])
         .status_checked()
-        .with_context(|| "Failed to download helix grammars!")?;
+        .wrap_err("Failed to download helix grammars!")?;
 
     ctx.execute(&helix)
         .args(["--grammar", "build"])
         .status_checked()
-        .with_context(|| "Failed to build helix grammars!")?;
+        .wrap_err("Failed to build helix grammars!")?;
 
     Ok(())
 }
@@ -1926,7 +1926,7 @@ pub fn run_helix_db(ctx: &ExecutionContext) -> Result<()> {
 pub fn run_raco_update(ctx: &ExecutionContext) -> Result<()> {
     let raco = require("raco")?;
 
-    print_separator(t!("Racket Package Manager"));
+    print_separator(t!("Racket package manager"));
 
     ctx.execute(raco).args(["pkg", "update", "--all"]).status_checked()
 }
@@ -1970,7 +1970,7 @@ pub fn run_ghcli_extensions_upgrade(ctx: &ExecutionContext) -> Result<()> {
         return Err(SkipStep(t!("GH failed").to_string()).into());
     }
 
-    print_separator(t!("GitHub CLI Extensions"));
+    print_separator(t!("GitHub CLI extensions"));
     ctx.execute(&gh)
         .args(["extension", "upgrade", "--all"])
         .status_checked()
@@ -1990,14 +1990,14 @@ pub fn run_ghcli_skills_upgrade(ctx: &ExecutionContext) -> Result<()> {
         return Err(SkipStep("GitHub CLI has no skill command".to_string()).into());
     }
 
-    print_separator("GitHub CLI Skills");
+    print_separator("GitHub CLI skills");
     ctx.execute(&gh).args(["skill", "update", "--all"]).status_checked()
 }
 
 pub fn update_julia_packages(ctx: &ExecutionContext) -> Result<()> {
     let julia = require("julia")?;
 
-    print_separator(t!("Julia Packages"));
+    print_separator(t!("Julia packages"));
 
     ctx.execute(julia)
         .arg(if ctx.config().julia_use_startup_file() {
@@ -2076,7 +2076,7 @@ pub fn run_freshclam(ctx: &ExecutionContext) -> Result<()> {
         }
     }
 
-    print_separator(t!("Update ClamAV Database (FreshClam)"));
+    print_separator(t!("Update ClamAV database (FreshClam)"));
 
     let output = ctx.execute(&freshclam).output()?;
     let output = match output {
@@ -2096,15 +2096,11 @@ pub fn run_freshclam(ctx: &ExecutionContext) -> Result<()> {
     debug!("`freshclam` (without sudo) resulted in error: {:?}", output);
     let sudo = ctx.require_sudo()?;
 
-    match sudo.execute(ctx, freshclam)?.status_checked() {
-        Ok(()) => Ok(()), // Success! The output of only the sudo'ed process is written.
-        Err(err) => {
-            // Error! We add onto the error the output of running without sudo for more information.
-            Err(err.wrap_err(format!(
-                "Running `freshclam` with sudo failed as well as running without sudo. Output without sudo: {output:?}"
-            )))
-        }
-    }
+    // On success, the output of only the sudo'ed process is written.
+    // On error, add the output of running without sudo for more information.
+    sudo.execute(ctx, freshclam)?.status_checked().wrap_err_with(|| {
+        format!("Running `freshclam` with sudo failed as well as running without sudo. Output without sudo: {output:?}")
+    })
 }
 
 /// Involve `pio upgrade` to update PlatformIO core.
@@ -2425,13 +2421,41 @@ pub fn run_bun(ctx: &ExecutionContext) -> Result<()> {
 
     // If `bun` is a descendant of `bun_install_env`, then Bun is installed
     // through the official script
-    if bun.is_descendant_of(&bun_install_env) {
+    if bun.starts_with(&bun_install_env) {
         print_separator("Bun");
 
         ctx.execute(bun).arg("upgrade").status_checked()
     } else {
         Err(SkipStep("Not installed through the official script".to_string()).into())
     }
+}
+
+pub fn run_bun_packages(ctx: &ExecutionContext) -> Result<()> {
+    let bun = require("bun")?;
+
+    print_separator(t!("Bun packages"));
+
+    let mut package_json: PathBuf = env::var("BUN_INSTALL").map_or_else(|_| HOME_DIR.join(".bun"), PathBuf::from);
+    package_json.push("install/global/package.json");
+
+    if package_json.exists() {
+        ctx.execute(&bun).args(["-g", "update"]).status_checked()?;
+    } else {
+        println!("{}", t!("No global packages installed"));
+    }
+
+    if ctx.config().cleanup() {
+        // `bun pm cache prune` was introduced in Bun 1.4.4
+        let version_output = ctx.execute(&bun).always().arg("--version").output_checked_utf8()?;
+        let version = Version::parse(version_output.stdout.trim())
+            .wrap_err_with(|| output_changed_message!("bun --version", "Invalid version"))?;
+        if version >= Version::new(1, 4, 4) {
+            // Removes only the packages that were downloaded more than 30 days ago
+            ctx.execute(&bun).args(["pm", "cache", "prune"]).status_checked()?;
+        }
+    }
+
+    Ok(())
 }
 
 pub fn run_zigup(ctx: &ExecutionContext) -> Result<()> {
@@ -2770,7 +2794,7 @@ pub fn run_claude_code_plugins(ctx: &ExecutionContext) -> Result<()> {
 
     let claude = require("claude")?;
 
-    print_separator("Claude Code Plugins");
+    print_separator("Claude Code plugins");
 
     ctx.execute(&claude)
         .args(["plugin", "marketplace", "update"])
@@ -2790,9 +2814,9 @@ pub fn run_claude_code_plugins(ctx: &ExecutionContext) -> Result<()> {
 
     // The list was reported cut at 64 KiB when read from a pipe, so it goes through a file:
     // https://github.com/topgrade-rs/topgrade/pull/2062#issuecomment-4703754240
-    let temp_dir = tempdir().context("Failed to create temp dir for `claude plugin list`")?;
+    let temp_dir = tempdir().wrap_err("Failed to create temp dir for `claude plugin list`")?;
     let json_path = temp_dir.path().join("plugins.json");
-    let json_file = fs::File::create(&json_path).context("Failed to create temp file for `claude plugin list`")?;
+    let json_file = fs::File::create(&json_path).wrap_err("Failed to create temp file for `claude plugin list`")?;
 
     ctx.execute(&claude)
         .args(["plugin", "list", "--json"])
@@ -2800,7 +2824,7 @@ pub fn run_claude_code_plugins(ctx: &ExecutionContext) -> Result<()> {
         .output_checked()?;
 
     let plugins: Vec<ClaudePlugin> = serde_json::from_reader(std::io::BufReader::new(
-        fs::File::open(&json_path).context("Failed to read `claude plugin list --json` output")?,
+        fs::File::open(&json_path).wrap_err("Failed to read `claude plugin list --json` output")?,
     ))
     .wrap_err_with(|| {
         output_changed_message!(
@@ -2950,7 +2974,7 @@ pub fn run_opencode(ctx: &ExecutionContext) -> Result<()> {
     let script_install_path = HOME_DIR.join(".opencode").join("bin");
     let can_self_upgrade = opencode
         .canonicalize()
-        .is_ok_and(|p| p.is_descendant_of(&script_install_path));
+        .is_ok_and(|p| p.starts_with(&script_install_path));
 
     let version_output = ctx.execute(&opencode).always().arg("-v").output_checked_utf8()?;
     // Output will be something like: "opencode v2.X.Y\n" or "1.X.Y"
@@ -2991,7 +3015,7 @@ fn ollama_serve(ctx: &ExecutionContext, ollama: &Path) -> Result<ExecutorChild> 
         .arg("serve")
         .stdin(std::process::Stdio::null())
         .spawn()
-        .context("Failed to start Ollama server")
+        .wrap_err("Failed to start Ollama server")
 }
 
 struct OllamaServer(Option<ExecutorChild>);
@@ -3316,9 +3340,47 @@ pub fn run_tailscale(ctx: &ExecutionContext) -> Result<()> {
 
     print_separator("Tailscale");
 
+    // `tailscale update` needs sudo, which means a UAC prompt on Windows and a password
+    // prompt on macOS, even when Tailscale is already up to date. Checking the version
+    // first doesn't need elevation, so the prompt only appears when there is an update.
+    // If the check fails, run `tailscale update` anyway.
+    let update_available = ctx
+        .execute(&tailscale)
+        .always()
+        .args(["version", "--upstream", "--json"])
+        .output_checked_utf8()
+        .and_then(|output| {
+            let version: TailscaleVersion = serde_json::from_str(&output.stdout)?;
+            Ok(Version::parse(&version.major_minor_patch)? < Version::parse(&version.upstream)?)
+        })
+        .unwrap_or_else(|e| {
+            debug!("Could not check for a Tailscale update, running `tailscale update` anyway: {e:?}");
+            true
+        });
+    if !update_available {
+        println!("{}", t!("Up-to-date"));
+        return Ok(());
+    }
+
     let sudo = ctx.require_sudo()?;
     sudo.execute(ctx, &tailscale)?
         .arg("update")
         .arg_if(ctx.config().yes(Step::Tailscale), "--yes")
         .status_checked()
+}
+
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct TailscaleVersion {
+    major_minor_patch: String,
+    upstream: String,
+}
+
+pub fn run_nono_packs(ctx: &ExecutionContext) -> Result<()> {
+    let nono = require("nono")?;
+
+    print_separator("nono packs");
+
+    ctx.execute(nono).arg("update").status_checked()
 }

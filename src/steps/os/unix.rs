@@ -1,6 +1,6 @@
-use color_eyre::eyre::Context;
 use color_eyre::eyre::OptionExt;
 use color_eyre::eyre::Result;
+use color_eyre::eyre::WrapErr;
 use color_eyre::eyre::{bail, eyre};
 use etcetera::BaseStrategy;
 use ini::Ini;
@@ -452,7 +452,7 @@ pub fn run_brew_cask(ctx: &ExecutionContext, variant: BrewVariant) -> Result<()>
         }
     }
 
-    print_separator(format!("{} - Cask", brew.step_title()));
+    print_separator(format!("{} - cask", brew.step_title()));
 
     let cask_upgrade_exists = brew
         .execute(ctx)?
@@ -689,7 +689,7 @@ pub fn run_nix(ctx: &ExecutionContext) -> Result<()> {
 
     // nix-channel might not be available and isn't always necessary to perform profile updates
     let nix_channel_result = if let Ok(nix_channel) = require("nix-channel") {
-        print_separator("Nix Channels");
+        print_separator("Nix channels");
         ctx.execute(nix_channel).arg("--update").status_checked()
     } else {
         Ok(())
@@ -700,7 +700,7 @@ pub fn run_nix(ctx: &ExecutionContext) -> Result<()> {
         if let Err(e) = nix_channel_result {
             warn!("`nix-channel --update` failed: {e}");
         }
-        print_separator("Nix Profiles");
+        print_separator("Nix profiles");
         let mut command = match &get_symlink_sudo_user(profile_path) {
             None => ctx.execute(nix),
             Some(user) => {
@@ -1091,22 +1091,6 @@ pub fn run_sdkman(ctx: &ExecutionContext) -> Result<()> {
     }
 
     Ok(())
-}
-
-pub fn run_bun_packages(ctx: &ExecutionContext) -> Result<()> {
-    let bun = require("bun")?;
-
-    print_separator(t!("Bun Packages"));
-
-    let mut package_json: PathBuf = var("BUN_INSTALL").map_or_else(|_| HOME_DIR.join(".bun"), PathBuf::from);
-    package_json.push("install/global/package.json");
-
-    if !package_json.exists() {
-        println!("{}", t!("No global packages installed"));
-        return Ok(());
-    }
-
-    ctx.execute(bun).args(["-g", "update"]).status_checked()
 }
 
 /// Update dotfiles with `rcm(7)`.

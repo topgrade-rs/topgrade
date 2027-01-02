@@ -13,7 +13,7 @@ use tracing::debug;
 
 use crate::command::CommandExt;
 use crate::terminal::{print_info, print_separator};
-use crate::utils::{PathExt, require};
+use crate::utils::require;
 use crate::{error::SkipStep, execution_context::ExecutionContext};
 
 enum NPMVariant {
@@ -367,7 +367,12 @@ pub fn run_npm_upgrade(ctx: &ExecutionContext) -> Result<()> {
         npm.upgrade(ctx, should_use_sudo(&npm, ctx)?)
     }
 
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(windows)]
+    {
+        npm.upgrade(ctx, ctx.config().npm_use_sudo())
+    }
+
+    #[cfg(not(any(target_os = "linux", windows)))]
     {
         npm.upgrade(ctx, false)
     }
@@ -421,7 +426,7 @@ pub fn run_yarn_upgrade(ctx: &ExecutionContext) -> Result<()> {
         return Ok(());
     }
 
-    print_separator(t!("Yarn Package Manager"));
+    print_separator(t!("Yarn package manager"));
 
     #[cfg(target_os = "linux")]
     {
@@ -438,7 +443,7 @@ pub fn deno_upgrade(ctx: &ExecutionContext) -> Result<()> {
     let deno = require("deno").map(Deno::new)?;
     let deno_dir = HOME_DIR.join(".deno");
 
-    if !deno.command.canonicalize()?.is_descendant_of(&deno_dir) {
+    if !deno.command.canonicalize()?.starts_with(&deno_dir) {
         let skip_reason = SkipStep(t!("Deno installed outside of .deno directory").to_string());
         return Err(skip_reason.into());
     }

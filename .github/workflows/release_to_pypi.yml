@@ -118,7 +118,7 @@ jobs:
           enable-cache: false # disable cache in releases for security
 
       - name: Generate PyPI attestations
-        uses: astral-sh/attest-action@39b6ce43875c196a579e31635b11aa2a2036384a # v0.0.7
+        uses: astral-sh/attest-action@feb3cb0c981e24ce823147a4d0027be06c8276d5 # v0.0.8
         with:
           paths: 'wheels-*/*'
 

@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use color_eyre::eyre;
-use color_eyre::eyre::{Context, Result};
+use color_eyre::eyre::{Result, WrapErr};
 use rust_i18n::t;
 use walkdir::WalkDir;
 

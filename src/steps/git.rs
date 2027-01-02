@@ -3,7 +3,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::process::{Output, Stdio};
 
-use color_eyre::eyre::Context;
+use color_eyre::eyre::WrapErr;
 use color_eyre::eyre::{Result, eyre};
 use console::style;
 use futures::stream::{FuturesUnordered, StreamExt, iter};
@@ -17,7 +17,7 @@ use crate::execution_context::ExecutionContext;
 use crate::step::Step;
 use crate::steps::emacs::Emacs;
 use crate::terminal::print_separator;
-use crate::utils::{PathExt, require};
+use crate::utils::require;
 use crate::{HOME_DIR, error::SkipStep, terminal::print_warning};
 use etcetera::base_strategy::BaseStrategy;
 use rust_i18n::t;
@@ -365,7 +365,7 @@ impl RepoStep {
                 match entry {
                     Ok(path) => {
                         if let Some(last_git_repo) = &last_git_repo
-                            && path.is_descendant_of(last_git_repo)
+                            && path.starts_with(last_git_repo)
                         {
                             debug!(
                                 "Skipping {} because it's a descendant of last known repo {}",
